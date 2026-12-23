@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0C831F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mama Kirana">
+<title>Mama Kirana</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyA58CC4z05W_DQuzrAyvmT4XDNooxn5DzQ",
+  authDomain: "mama-kirana.firebaseapp.com",
+  databaseURL: "https://mama-kirana-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mama-kirana",
+  storageBucket: "mama-kirana.firebasestorage.app",
+  messagingSenderId: "735108999006",
+  appId: "1:735108999006:web:e60391df8dd4157230d1cf"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window._db=db; window._ref=ref; window._onValue=onValue; window._push=push; window._dbReady=true;
+onValue(ref(db,'inventory'), snap => {
+  window._inventory = Object.entries(snap.val()||{}).map(([k,v])=>({_key:k,...v}));
+  if(typeof window.renderAll==='function') window.renderAll();
+});
+onValue(ref(db,'discount'), snap => {
+  const d = snap.val();
+  window._discount = d&&d.active ? d : null;
+  if(typeof window.renderAll==='function') window.renderAll();
+});
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--gr:#0C831F;--gr2:#086013;--gr-l:#E8F5E9;--gr-p:#F0FFF2;--bg:#F2F2F2;--txt:#1A1A1A;--sub:#757575;--bdr:#E8E8E8;--rd:#E23744}
+html{height:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:140px;max-width:480px;margin:0 auto}
+
+/* SPLASH */
+.splash{position:fixed;inset:0;background:#0C831F;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.6s}
+.splash.hide{opacity:0;pointer-events:none}
+.splash-logo{width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:20px;animation:bounce 1s ease infinite alternate}
+@keyframes bounce{from{transform:scale(1)}to{transform:scale(1.08)}}
+.splash-name{color:#fff;font-weight:900;font-size:28px;letter-spacing:-0.5px}
+.splash-tag{color:rgba(255,255,255,0.75);font-size:13px;margin-top:6px}
+.splash-bar{width:140px;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden;margin-top:32px}
+.splash-fill{height:100%;background:#fff;border-radius:2px;animation:sfill 2s ease-in-out infinite}
+@keyframes sfill{0%{width:0%}100%{width:100%}}
+
+/* HEADER */
+.hdr{background:#0C831F;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.hdr-name{color:#fff;font-weight:800;font-size:15px;line-height:1.1}
+.hdr-loc{color:rgba(255,255,255,0.8);font-size:11px;margin-top:2px;display:flex;align-items:center;gap:3px}
+.hdr-badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:5px 10px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px}
+.srch-wrap{padding:0 14px 10px}
+.srch-box{background:#fff;border-radius:10px;padding:9px 14px 9px 38px;font-size:14px;width:100%;border:none;outline:none;font-family:'Inter',sans-serif;color:var(--txt);position:relative}
+.srch-cont{position:relative}
+.srch-ico{position:absolute;left:26px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;z-index:1}
+
+/* DISCOUNT BANNER */
+.disc-banner{margin:10px 14px 0;background:linear-gradient(135deg,#E65100,#FF8F00);border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:10px}
+.disc-banner.show{display:flex}
+.disc-banner-ico{font-size:22px;flex-shrink:0}
+.disc-banner-info{flex:1}
+.disc-banner-title{font-weight:800;font-size:13px;color:#fff}
+.disc-banner-sub{font-size:11px;color:rgba(255,255,255,0.85);margin-top:1px}
+.disc-pct{background:#fff;color:#E65100;font-weight:900;font-size:13px;padding:4px 10px;border-radius:20px;flex-shrink:0}
+
+/* BANNERS */
+.banners{padding:12px 14px 0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.banners::-webkit-scrollbar{display:none}
+.bnr{flex:0 0 220px;height:90px;border-radius:14px;display:flex;align-items:center;padding:14px;position:relative;overflow:hidden}
+.b1{background:linear-gradient(135deg,#1565C0,#1E88E5)}
+.b2{background:linear-gradient(135deg,#E65100,#FB8C00)}
+.b3{background:linear-gradient(135deg,#6A1B9A,#AB47BC)}
+.bnr-txt{color:#fff;z-index:1}
+.bnr-title{font-weight:800;font-size:14px;margin-bottom:3px}
+.bnr-sub{font-size:11px;opacity:0.85}
+.bnr-emo{position:absolute;right:14px;font-size:40px;opacity:0.2}
+
+/* DEL NOTE */
+.del-note{margin:10px 14px 0;background:#fff;border-radius:10px;padding:9px 12px;font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;border:1px solid var(--bdr)}
+.del-note b{color:#0C831F}
+
+/* CATEGORIES */
+.sec-hdr{padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-weight:800;font-size:14px}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}
+.cat-box{background:#fff;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all 0.15s}
+.cat-box.active{border-color:#0C831F;background:#F0FFF2}
+.cat-box:active{transform:scale(0.95)}
+.cat-emo{font-size:26px;display:block;margin-bottom:4px}
+.cat-lbl{font-size:9px;font-weight:700;color:#555;line-height:1.2}
+.cat-box.active .cat-lbl{color:#0C831F}
+
+/* CAT STRIP */
+.cat-strip{padding:10px 14px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.cat-strip::-webkit-scrollbar{display:none}
+.cpill{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1.5px solid var(--bdr);background:#fff;font-size:11px;font-weight:600;color:var(--sub);cursor:pointer;white-space:nowrap;transition:all 0.15s}
+.cpill.active{border-color:#0C831F;background:#0C831F;color:#fff}
+
+/* PRODUCTS */
+.prod-hdr{padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between}
+.prod-title{font-weight:800;font-size:14px}
+.prod-count{font-size:11px;color:var(--sub);font-weight:400}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+
+.pcard{background:#fff;border-radius:14px;overflow:hidden;border:1px solid #F0F0F0;position:relative;transition:transform 0.15s}
+.pcard:active{transform:scale(0.97)}
+.pcard-img{height:110px;display:flex;align-items:center;justify-content:center;margin:8px 8px 0;border-radius:10px;position:relative;overflow:hidden}
+.disc-lbl{position:absolute;top:5px;left:5px;background:#E23744;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;z-index:2}
+.time-lbl{position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.55);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+.pcard-emo{font-size:40px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.1));position:relative;z-index:1}
+.pcard-img img{width:90px;height:90px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.12))}
+.oos-ov{position:absolute;inset:0;background:rgba(255,255,255,0.82);display:flex;align-items:center;justify-content:center;border-radius:10px;z-index:3}
+.oos-lbl{background:#E23744;color:#fff;font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px}
+
+.pcard-body{padding:8px 10px 10px}
+.pcard-name{font-weight:700;font-size:12px;line-height:1.3;color:var(--txt);margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.pcard-unit{font-size:10px;color:var(--sub);margin-bottom:6px}
+.pcard-row{display:flex;align-items:center;justify-content:space-between}
+.price-blk{}
+.pcard-price{font-weight:800;font-size:14px;color:var(--txt)}
+.pcard-mrp{font-size:9px;color:#ccc;text-decoration:line-through;margin-top:1px}
+.add-btn{background:#fff;color:#0C831F;border:1.5px solid #0C831F;border-radius:7px;padding:6px 14px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.3px;transition:all 0.15s}
+.add-btn:active{background:#0C831F;color:#fff}
+.qc{display:flex;align-items:center;gap:6px;background:#0C831F;border-radius:7px;padding:4px 6px}
+.qbtn{width:22px;height:22px;border:none;background:transparent;font-size:16px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;line-height:1}
+.qnum{font-weight:800;font-size:13px;min-width:18px;text-align:center;color:#fff}
+
+/* CART BAR */
+.cart-bar{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(200px);width:calc(100% - 28px);max-width:452px;background:#0C831F;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgba(12,131,31,0.45);cursor:pointer;z-index:50;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;opacity:0}
+.cart-bar.show{transform:translateX(-50%) translateY(0)!important;opacity:1!important}
+.cb-l{display:flex;align-items:center;gap:12px}
+.cb-badge{background:rgba(255,255,255,0.2);color:#fff;font-weight:800;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cb-cnt{color:#fff;font-weight:700;font-size:13px}
+.cb-sub{color:rgba(255,255,255,0.75);font-size:10px}
+.cb-r{display:flex;align-items:center;gap:12px}
+.cb-tot{color:#fff;font-weight:800;font-size:15px}
+.cb-cta{background:#fff;color:#0C831F;padding:7px 14px;border-radius:9px;font-weight:800;font-size:12px}
+
+/* SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:22px 22px 0 0;padding:8px 18px 36px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;animation:slideUp 0.3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.handle{width:40px;height:4px;background:#E0E0E0;border-radius:2px;margin:12px auto 20px}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sheet-title{font-weight:800;font-size:16px}
+.close-btn{width:32px;height:32px;border-radius:50%;background:#F5F5F5;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+.ci{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F8F8F8}
+.ci-l{display:flex;align-items:center;gap:10px}
+.ci-emo{width:42px;height:42px;background:#F5FFF6;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #E8F5E9;flex-shrink:0}
+.ci-name{font-weight:600;font-size:13px;line-height:1.3}
+.ci-price{font-size:11px;color:var(--sub);margin-top:2px}
+.ci-tot{font-weight:800;font-size:14px;color:#0C831F}
+
+.bill{background:#F8F8F8;border-radius:12px;padding:14px;margin:14px 0}
+.bill-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+.bill-row.tot{font-weight:800;font-size:15px;border-top:1.5px dashed #E0E0E0;padding-top:10px;margin-top:6px}
+.free{color:#0C831F;font-weight:700}
+
+.form-sec{background:#F8F8F8;border-radius:12px;padding:14px;margin:12px 0}
+.flbl{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+.finp{width:100%;padding:11px 14px;border:1.5px solid #E8E8E8;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:var(--txt);background:#fff;outline:none;margin-bottom:10px}
+.finp:focus{border-color:#0C831F}
+textarea.finp{resize:none;height:70px}
+
+.saved-card{background:linear-gradient(135deg,#F0FFF2,#E8F5E9);border:1.5px solid #0C831F;border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sc-av{width:38px;height:38px;background:#0C831F;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+.sc-name{font-weight:700;font-size:14px}
+.sc-det{font-size:11px;color:var(--sub);margin-top:2px}
+.sc-edit{font-size:11px;color:#0C831F;font-weight:700;background:#fff;padding:4px 10px;border-radius:7px;border:1px solid #0C831F}
+
+.del-warn{background:#FFF8E1;border:1px solid #FFD54F;border-radius:9px;padding:9px 12px;font-size:11px;color:#E65100;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cod-box{background:#F0FFF2;border:1.5px solid #A5D6A7;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cod-ico{width:40px;height:40px;background:#0C831F;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cod-title{font-weight:700;font-size:14px;color:#0C831F}
+.cod-sub{font-size:11px;color:#558B2F;margin-top:2px}
+
+.place-btn{width:100%;padding:15px;background:#0C831F;border:none;border-radius:13px;color:#fff;font-family:'Inter',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px;box-shadow:0 4px 16px rgba(12,131,31,0.35)}
+.place-btn:active{transform:scale(0.99)}
+.place-btn:disabled{background:#BDBDBD;box-shadow:none}
+.back-link{width:100%;text-align:center;padding:12px;color:var(--sub);font-size:13px;cursor:pointer;display:block;margin-top:4px}
+
+/* SUCCESS */
+.success{display:none;text-align:center;padding:24px 0}
+.success.show{display:block}
+.suc-anim{width:80px;height:80px;background:#0C831F;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.oid-card{background:#F0FFF2;border:2px dashed #0C831F;border-radius:14px;padding:14px 22px;margin:14px 0;display:inline-block}
+.oid-lbl{font-size:11px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.oid-val{font-weight:900;font-size:22px;color:#0C831F}
+
+.home-box{background:linear-gradient(135deg,#1A1A2E,#16213E);border-radius:14px;padding:16px;margin:14px 0;text-align:left}
+.hb-title{font-weight:800;font-size:14px;color:#fff;margin-bottom:4px}
+.hb-sub{font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:12px}
+.hb-steps{font-size:11px;color:rgba(255,255,255,0.75);line-height:2;margin-bottom:12px}
+.hb-btn{width:100%;background:#0C831F;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:13px;cursor:pointer}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A2E;color:#fff;padding:10px 20px;border-radius:25px;font-size:12px;font-weight:600;z-index:999;opacity:0;transition:all 0.3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* BOTTOM NAV */
+
+/* GPS LOCATION */
+.loc-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0}
+.loc-text{color:rgba(255,255,255,0.8);font-size:11px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-arrow{color:rgba(255,255,255,0.6);font-size:10px}
+
+/* LOCATION SHEET */
+.loc-sheet{background:#fff;border-radius:22px 22px 0 0;padding:8px 18px 36px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;animation:slideUp 0.3s ease}
+.loc-detect-btn{width:100%;padding:14px;background:#0C831F;border:none;border-radius:12px;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px}
+.loc-detect-btn:disabled{background:#BDBDBD}
+.loc-or{text-align:center;color:#BDBDBD;font-size:12px;margin:12px 0;position:relative}
+.loc-or::before,.loc-or::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:#E8E8E8}
+.loc-or::before{left:0}
+.loc-or::after{right:0}
+.loc-detected{background:#F0FFF2;border:1.5px solid #0C831F;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:none}
+.loc-detected.show{display:block}
+.loc-det-lbl{font-size:11px;color:#0C831F;font-weight:700;margin-bottom:4px}
+.loc-det-addr{font-size:13px;color:#1A1A1A;font-weight:500}
+.loc-use-btn{width:100%;padding:12px;background:#0C831F;border:none;border-radius:10px;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px}
+.loc-manual-title{font-weight:700;font-size:14px;margin-bottom:10px;color:#1A1A1A}
+
+.bot-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #E8E8E8;display:flex;align-items:center;justify-content:space-around;padding:8px 0 12px;z-index:60;box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:4px 0}
+.nav-ico{font-size:22px;line-height:1}
+.nav-lbl{font-size:10px;font-weight:600;color:#999}
+.nav-item.active .nav-lbl{color:#0C831F}
+.nav-item.active .nav-ico{filter:drop-shadow(0 0 4px rgba(12,131,31,0.3))}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* ORDERS PAGE */
+.orders-page{padding:14px}
+.orders-hdr{font-weight:800;font-size:18px;margin-bottom:16px}
+.order-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #F0F0F0}
+.order-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.order-id{font-weight:800;font-size:14px;color:#0C831F}
+.order-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.status-pending{background:#FFF3E0;color:#E65100}
+.status-delivered{background:#E8F5E9;color:#0C831F}
+.status-cancelled{background:#FFEBEE;color:#C62828}
+.order-items{font-size:12px;color:#757575;margin-bottom:8px;line-height:1.6}
+.order-total{font-weight:700;font-size:14px;color:#1A1A1A}
+.order-time{font-size:11px;color:#BDBDBD;margin-top:4px}
+.empty-orders{text-align:center;padding:60px 20px;color:#757575}
+.empty-orders div{font-size:48px;margin-bottom:12px}
+.empty-orders p{font-size:14px}
+
+/* PROFILE PAGE */
+.profile-page{padding:14px}
+.profile-hdr{font-weight:800;font-size:18px;margin-bottom:16px}
+.profile-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #F0F0F0}
+.profile-avatar{width:60px;height:60px;background:#0C831F;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 12px}
+.profile-name{font-weight:800;font-size:16px;text-align:center;margin-bottom:4px}
+.profile-phone{font-size:13px;color:#757575;text-align:center;margin-bottom:16px}
+.profile-info{display:flex;flex-direction:column;gap:10px}
+.pinfo-row{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#F8F8F8;border-radius:10px}
+.pinfo-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.pinfo-lbl{font-size:11px;color:#757575;margin-bottom:2px}
+.pinfo-val{font-size:13px;font-weight:600;color:#1A1A1A}
+.edit-profile-btn{width:100%;padding:12px;background:#0C831F;border:none;border-radius:12px;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
+.no-profile{text-align:center;padding:40px 20px}
+.no-profile div{font-size:48px;margin-bottom:12px}
+.no-profile p{font-size:13px;color:#757575;margin-bottom:16px}
+
+/* HELP PAGE */
+.help-section{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #F0F0F0}
+.help-title{font-weight:700;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.help-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F5F5F5;cursor:pointer}
+.help-item:last-child{border-bottom:none}
+.help-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.help-txt{flex:1}
+.help-name{font-weight:600;font-size:13px}
+.help-sub{font-size:11px;color:#757575;margin-top:2px}
+.help-arr{color:#BDBDBD;font-size:16px}
+.store-info{background:linear-gradient(135deg,#0C831F,#086013);border-radius:14px;padding:16px;margin-bottom:12px;color:#fff}
+.store-info-name{font-weight:800;font-size:16px;margin-bottom:4px}
+.store-info-sub{font-size:12px;opacity:0.8;margin-bottom:12px}
+.store-info-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;opacity:0.9}
+
+.empty{grid-column:span 2;text-align:center;padding:48px 20px;color:var(--sub)}
+</style>
+<script>var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();</script>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo">🏪</div>
+  <div class="splash-name">Mama Kirana</div>
+  <div class="splash-tag">Gwalior ki sabse fast delivery 🛵</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-l">
+      <div class="hdr-icon">🏪</div>
+      <div>
+        <div class="hdr-name">Mama Kirana</div>
+        <button class="loc-btn" onclick="openLocSheet()"><span class="loc-text" id="hdrLoc">📍 Sagartaal, Gwalior</span><span class="loc-arrow">▼</span></button>
+      </div>
+    </div>
+    <div class="hdr-badge">⚡ 10 min delivery</div>
+  </div>
+  <div class="srch-wrap">
+    <div class="srch-cont">
+      <span class="srch-ico">🔍</span>
+      <input class="srch-box" type="text" id="srch" placeholder="Search for atta, dal, coke and more" oninput="onSearch()">
+    </div>
+  </div>
+</div>
+
+<div class="page active" id="homePage">
+
+<!-- LOCATION SHEET -->
+<div class="overlay" id="locOverlay">
+  <div class="loc-sheet">
+    <div class="handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-title">📍 Delivery Location</div>
+      <button class="close-btn" onclick="closeLocSheet()">✕</button>
+    </div>
+
+    <!-- GPS Auto Detect -->
+    <button class="loc-detect-btn" id="detectBtn" onclick="detectLocation()">
+      <span>📍</span> Current Location Use Karo
+    </button>
+
+    <!-- Detected Location -->
+    <div class="loc-detected" id="detectedLoc">
+      <div class="loc-det-lbl">✅ Location Mili!</div>
+      <div class="loc-det-addr" id="detectedAddr">Loading...</div>
+      <button class="loc-use-btn" onclick="useDetectedLocation()">Yeh Address Use Karo ✓</button>
+    </div>
+
+    <div class="loc-or">ya manually likho</div>
+
+    <!-- Manual Entry -->
+    <div class="loc-manual-title">✏️ Address Manually Likho</div>
+    <div class="form-sec" style="margin:0">
+      <div class="flbl">Gali / Mohalla / Area</div>
+      <input class="finp" type="text" id="manualArea" placeholder="e.g. Sagartaal, Lashkar, Morar...">
+      <div class="flbl">Ghar Number / Landmark</div>
+      <input class="finp" type="text" id="manualHouse" placeholder="e.g. Ghar no. 24, School ke paas...">
+      <div class="flbl">City</div>
+      <input class="finp" type="text" id="manualCity" value="Gwalior" readonly style="background:#F5F5F5;color:#999">
+    </div>
+    <button class="loc-use-btn" onclick="useManualLocation()" style="margin-top:12px">Address Save Karo ✓</button>
+  </div>
+</div>
+<!-- DISCOUNT BANNER -->
+<div class="disc-banner" id="discBanner">
+  <div class="disc-banner-ico">🏷️</div>
+  <div class="disc-banner-info">
+    <div class="disc-banner-title" id="discTitle">Special Sale!</div>
+    <div class="disc-banner-sub" id="discSub">Saare products pe discount!</div>
+  </div>
+  <div class="disc-pct" id="discPct">10% OFF</div>
+</div>
+
+<!-- BANNERS -->
+<div class="banners">
+  <div class="bnr b1"><div class="bnr-txt"><div class="bnr-title">FREE Delivery</div><div class="bnr-sub">Har order pe muft! 🎉</div></div><div class="bnr-emo">🛵</div></div>
+  <div class="bnr b2"><div class="bnr-txt"><div class="bnr-title">Fresh Grocery</div><div class="bnr-sub">Roz fresh stock aata hai</div></div><div class="bnr-emo">🥬</div></div>
+  <div class="bnr b3"><div class="bnr-txt"><div class="bnr-title">Ice Cream</div><div class="bnr-sub">Amul & Mother Dairy</div></div><div class="bnr-emo">🍦</div></div>
+</div>
+
+<!-- DEL NOTE -->
+<div class="del-note">📍 Delivery only in <b>&nbsp;Sagartaal · 6km radius</b></div>
+
+<!-- CATEGORIES -->
+<div id="catSection">
+  <div class="sec-hdr"><div class="sec-title">Shop by Category</div></div>
+  <div class="cat-grid" id="catGrid"></div>
+</div>
+
+<!-- CAT STRIP (search mode) -->
+<div class="cat-strip" id="catStrip" style="display:none"></div>
+
+<!-- PRODUCTS -->
+<div class="prod-hdr">
+  <span class="prod-title" id="prodTitle">All Products</span>
+  <span class="prod-count" id="prodCount"></span>
+</div>
+<div class="pgrid" id="pgrid">
+  <div class="empty"><div style="font-size:3rem">⏳</div><p style="margin-top:8px;font-size:13px">Loading...</p></div>
+</div>
+
+</div>
+<!-- CART BAR -->
+<div class="cart-bar" id="cartBar" onclick="openSheet()">
+  <div class="cb-l">
+    <div class="cb-badge" id="cbCnt">0</div>
+    <div>
+      <div class="cb-cnt" id="cbCount">0 items</div>
+      <div class="cb-sub">View cart & checkout</div>
+    </div>
+  </div>
+  <div class="cb-r">
+    <div class="cb-tot" id="cbTot">₹0</div>
+    <div class="cb-cta">Checkout →</div>
+  </div>
+</div>
+
+<!-- SHEET -->
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div id="cartView">
+      <div class="sheet-hdr">
+        <div class="sheet-title">🛒 Your Cart</div>
+        <button class="close-btn" onclick="closeSheet()">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="bill">
+        <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px">Bill Details</div>
+        <div class="bill-row"><span>Item Total</span><span id="stot">₹0</span></div>
+        <div class="bill-row"><span>Delivery Fee</span><span class="free">FREE 🎉</span></div>
+        <div class="bill-row tot"><span>To Pay</span><span id="gtot" style="color:#0C831F">₹0</span></div>
+      </div>
+      <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (6km radius)</b></span></div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">👤 Delivery Details</div>
+      <div id="savedBox" style="display:none">
+        <div class="saved-card" onclick="editProfile()">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="sc-av" id="spAv">D</div>
+            <div>
+              <div class="sc-name" id="spName">-</div>
+              <div class="sc-det" id="spPhone">-</div>
+              <div class="sc-det" id="spAddr">-</div>
+            </div>
+          </div>
+          <div class="sc-edit">Edit</div>
+        </div>
+      </div>
+      <div id="profileForm">
+        <div class="form-sec">
+          <div class="flbl">Full Name</div>
+          <input class="finp" type="text" id="cName" placeholder="Aapka pura naam">
+          <div class="flbl">Mobile Number</div>
+          <input class="finp" type="tel" id="cPhone" placeholder="10 digit number" maxlength="10">
+          <div class="flbl">Delivery Address</div>
+          <textarea class="finp" id="cAddr" placeholder="Gali, mohalla, ghar number, landmark..."></textarea>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer">
+            <input type="checkbox" id="saveProf" checked style="accent-color:#0C831F">
+            Save details for next order
+          </label>
+        </div>
+      </div>
+      <div class="cod-box">
+        <div class="cod-ico">💵</div>
+        <div>
+          <div class="cod-title">Cash on Delivery</div>
+          <div class="cod-sub">Pay when your order arrives at your door</div>
+        </div>
+      </div>
+      <button class="place-btn" id="upiBtn" onclick="placeOrder(true)" style="margin-bottom:10px">UPI se Pay karo (QR) →</button>
+      <button class="place-btn" id="placeBtn" onclick="placeOrder(false)">Cash on Delivery Order →</button>
+      <span class="back-link" onclick="closeSheet()">← Continue Shopping</span>
+    </div>
+    <div class="success" id="successDiv">
+      <div class="suc-anim">✓</div>
+      <div style="font-weight:800;font-size:20px;margin-bottom:6px">Order Placed! 🎉</div>
+      <div style="font-size:14px;color:var(--sub);margin-bottom:16px">Mama Kirana jaldi deliver karega 🛵</div>
+      <div id="upiPay" style="display:none;text-align:center;margin-bottom:16px">
+        <div style="font-weight:800;font-size:18px;margin-bottom:8px">Pay ₹<span id="upiAmt"></span></div>
+        <a id="upiLink" class="place-btn" style="display:block;text-decoration:none;margin-bottom:10px">UPI App Kholo</a>
+        <div id="upiQr" style="display:flex;justify-content:center;margin-bottom:8px"></div>
+        <div style="font-size:12px;color:var(--sub)">UPI ID: <b id="upiIdTxt" style="user-select:all"></b><br>Payment ke baad dukaan confirm karegi. Screenshot rakh lein.</div>
+      </div>
+      <div class="oid-card">
+        <div class="oid-lbl">ORDER ID</div>
+        <div class="oid-val" id="oidTxt">#MK0000</div>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:16px">Yeh Order ID save kar lo</div>
+      <div class="home-box">
+        <div class="hb-title">📱 Home Screen pe Save Karo</div>
+        <div class="hb-sub">Agli baar seedha open karo!</div>
+        <div class="hb-steps" id="homeInstr">
+          📱 Android: Menu (⋮) → "Add to Home screen"<br>
+          🍎 iPhone: Share (📤) → "Add to Home Screen"
+        </div>
+        <button class="hb-btn" onclick="tryAddHome()">+ Add to Home Screen</button>
+      </div>
+      <button class="place-btn" onclick="closeSheet()" style="background:#1A1A2E;margin-top:10px">Done ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CAT={
+  'Dairy & Bread':{e:'🥛',bg:'#E3F2FD,#BBDEFB'},
+  'Ice Cream':{e:'🍦',bg:'#FCE4EC,#F8BBD9'},
+  'Atta, Rice & Dal':{e:'🌾',bg:'#FFF8E1,#FFECB3'},
+  'Oils & Ghee':{e:'🫙',bg:'#FFF3E0,#FFE0B2'},
+  'Spices & Masala':{e:'🌶️',bg:'#FFEBEE,#FFCDD2'},
+  'Tea, Coffee & Drinks':{e:'☕',bg:'#EFEBE9,#D7CCC8'},
+  'Biscuits & Snacks':{e:'🍪',bg:'#FFF9C4,#FFF59D'},
+  'Personal Care':{e:'🪥',bg:'#F3E5F5,#E1BEE7'},
+  'Soaps & Body Wash':{e:'🧼',bg:'#E8F5E9,#C8E6C9'},
+  'Household & Cleaning':{e:'🧹',bg:'#E0F7FA,#B2EBF2'},
+  'Packaged Foods':{e:'🥫',bg:'#FBE9E7,#FFCCBC'},
+  'Health & Medicine':{e:'💊',bg:'#E8F5E9,#C8E6C9'},
+  'Eggs':{e:'🥚',bg:'#FFF8E1,#FFECB3'},
+  'Cold Drinks & Juices':{e:'🥤',bg:'#E3F2FD,#BBDEFB'},
+  'Chocolates & Sweets':{e:'🍫',bg:'#FBE9E7,#FFCCBC'},
+  'Home & Kitchen':{e:'🏠',bg:'#F3E5F5,#E1BEE7'},
+};
+
+function getBg(cat){const c=CAT[cat];if(!c)return'#F5F5F5,#EEEEEE';const[a,b]=c.bg.split(',');return`linear-gradient(135deg,${a},${b})`;}
+
+function getEmo(item){
+  const n=item.name.toLowerCase();
+  if(n.includes('milk'))return'🥛';
+  if(n.includes('butter'))return'🧈';
+  if(n.includes('paneer'))return'🧀';
+  if(n.includes('dahi')||n.includes('curd'))return'🍶';
+  if(n.includes('ghee'))return'🫙';
+  if(n.includes('kulfi'))return'🍧';
+  if(n.includes('chocobar'))return'🍫';
+  if(n.includes('ice cream')||n.includes('vanilla')||n.includes('strawberry'))return'🍦';
+  if(n.includes('bread'))return'🍞';
+  if(n.includes('cheese'))return'🧀';
+  if(n.includes('cream'))return'🥛';
+  if(n.includes('atta')||n.includes('flour')||n.includes('maida')||n.includes('besan')||n.includes('suji'))return'🌾';
+  if(n.includes('rice')||n.includes('basmati')||n.includes('poha')||n.includes('murmura'))return'🍚';
+  if(n.includes('dal')||n.includes('toor')||n.includes('chana')||n.includes('moong')||n.includes('masoor')||n.includes('urad')||n.includes('rajma'))return'🫘';
+  if(n.includes('oil'))return'🫙';
+  if(n.includes('ghee'))return'🫙';
+  if(n.includes('salt')||n.includes('namak'))return'🧂';
+  if(n.includes('haldi')||n.includes('turmeric'))return'🟡';
+  if(n.includes('mirch')||n.includes('chilli')||n.includes('pepper'))return'🌶️';
+  if(n.includes('masala')||n.includes('jeera')||n.includes('dhaniya')||n.includes('saunf')||n.includes('hing'))return'🌿';
+  if(n.includes('tea')||n.includes('chai'))return'🍵';
+  if(n.includes('coffee'))return'☕';
+  if(n.includes('horlicks')||n.includes('bournvita')||n.includes('complan'))return'🥛';
+  if(n.includes('biscuit')||n.includes('parle')||n.includes('marie')||n.includes('oreo'))return'🍪';
+  if(n.includes('bhujia')||n.includes('mixture')||n.includes('namkeen'))return'🥜';
+  if(n.includes('chips')||n.includes("lay's")||n.includes('kurkure'))return'🍟';
+  if(n.includes('noodle')||n.includes('maggi')||n.includes('yippee'))return'🍜';
+  if(n.includes('popcorn'))return'🍿';
+  if(n.includes('toothpaste')||n.includes('colgate'))return'🪥';
+  if(n.includes('shampoo'))return'🧴';
+  if(n.includes('hair oil')||n.includes('coconut oil'))return'💆';
+  if(n.includes('vicks'))return'💊';
+  if(n.includes('face cream')||n.includes('nivea')||n.includes("pond's"))return'✨';
+  if(n.includes('soap'))return'🧼';
+  if(n.includes('hand wash'))return'🙌';
+  if(n.includes('detergent')||n.includes('surf')||n.includes('ariel'))return'👕';
+  if(n.includes('dishwash')||n.includes('vim'))return'🍽️';
+  if(n.includes('harpic')||n.includes('lizol'))return'🚽';
+  if(n.includes('mosquito')||n.includes('good knight'))return'🦟';
+  if(n.includes('maaza')||n.includes('frooti')||n.includes('mango'))return'🥭';
+  if(n.includes('sprite')||n.includes('limca'))return'🟢';
+  if(n.includes('thums')||n.includes('cola')||n.includes('pepsi'))return'🥤';
+  if(n.includes('juice'))return'🍊';
+  if(n.includes('dairy milk')||n.includes('cadbury')||n.includes('kit kat')||n.includes('5 star')||n.includes('munch'))return'🍫';
+  if(n.includes('toffee')||n.includes('eclairs')||n.includes('polo')||n.includes('mentos'))return'🍬';
+  if(n.includes('egg'))return'🥚';
+  if(n.includes('oats'))return'🥣';
+  if(n.includes('jam'))return'🫙';
+  if(n.includes('tissue'))return'🧻';
+  if(n.includes('garbage')||n.includes('bag'))return'🗑️';
+  if(n.includes('band aid'))return'🩹';
+  if(n.includes('hajmola')||n.includes('burnol')||n.includes('pudinhara'))return'💊';
+  const c=CAT[item.cat];return c?c.e:'📦';
+}
+
+let cart={},activeCat='All',isSearch=false;
+window._inventory=window._inventory||[];
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+let splashHidden=false;
+function hideSplash(){
+  if(!splashHidden){
+    document.getElementById('splash').classList.add('hide');
+    splashHidden=true;
+    loadSavedProfile();
+  }
+}
+
+window.renderAll=function(){
+  hideSplash();
+  renderDisc();
+  renderCatGrid();
+  renderCatStrip();
+  renderProds();
+};
+
+function renderDisc(){
+  const d=window._discount;
+  const b=document.getElementById('discBanner');
+  if(d&&d.active){
+    b.classList.add('show');
+    document.getElementById('discTitle').textContent=d.title||'Special Sale!';
+    document.getElementById('discSub').textContent=d.subtitle||'Saare products pe discount!';
+    document.getElementById('discPct').textContent=d.pct+'% OFF';
+  } else {
+    b.classList.remove('show');
+  }
+}
+
+function renderCatGrid(){
+  const inv=window._inventory||[];
+  const cats=[...new Set(inv.map(i=>i.cat).filter(Boolean))];
+  document.getElementById('catGrid').innerHTML=cats.map(c=>{
+    const cfg=CAT[c]||{e:'📦'};
+    const short=c.split(' ').slice(0,2).join(' ');
+    return`<div class="cat-box ${activeCat===c?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">
+      <span class="cat-emo">${cfg.e}</span>
+      <div class="cat-lbl">${short}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCatStrip(){
+  const inv=window._inventory||[];
+  const cats=['All',...new Set(inv.map(i=>i.cat).filter(Boolean))];
+  document.getElementById('catStrip').innerHTML=cats.map(c=>
+    `<div class="cpill ${c===activeCat?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">
+      ${c==='All'?'🛍️ All':(CAT[c]?CAT[c].e+' ':'')+c.split(' ')[0]}
+    </div>`
+  ).join('');
+}
+
+function renderProds(){
+  const inv=window._inventory||[];
+  const q=document.getElementById('srch').value.toLowerCase().trim();
+  const filtered=inv.filter(i=>{
+    if(!i.name)return false;
+    const cOk=activeCat==='All'||i.cat===activeCat;
+    const qOk=!q||i.name.toLowerCase().includes(q)||(i.cat||'').toLowerCase().includes(q);
+    return cOk&&qOk;
+  });
+
+  const title=activeCat==='All'?(q?`"${q}"`:'All Products'):`${activeCat}`;
+  document.getElementById('prodTitle').textContent=title;
+  document.getElementById('prodCount').textContent=`${filtered.length} items`;
+
+  if(!filtered.length){
+    document.getElementById('pgrid').innerHTML='<div class="empty"><div style="font-size:3rem">😕</div><p style="margin-top:8px;font-size:13px">Koi item nahi mila</p></div>';
+    return;
+  }
+
+  const dp=window._discount&&window._discount.active?window._discount.pct:0;
+  const fp=p=>dp>0?Math.round(p*(1-dp/100)):p;
+  const mrpOf=p=>Math.round(p*(1+(dp>0?dp:10)/100));
+  const discOf=(p,m)=>Math.round(((m-p)/m)*100);
+
+  document.getElementById('pgrid').innerHTML=filtered.map(item=>{
+    const inStock=(item.qty||0)>0;
+    const qty=cart[item._key]||0;
+    const emo=getEmo(item);
+    const bg=getBg(item.cat);
+    const finalP=fp(item.price);
+    const mrp=mrpOf(item.price);
+    const disc=discOf(finalP,mrp);
+    const hasImg=item.img&&item.img.trim()!=='';
+
+    return`<div class="pcard">
+      <div class="pcard-img" style="background:${bg}">
+        ${disc>0?`<div class="disc-lbl">${disc}% OFF</div>`:''}
+        <div class="time-lbl">⏱ 10 min</div>
+        ${hasImg
+          ?`<img src="${item.img}" alt="${item.name}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><div class="pcard-emo" style="display:none">${emo}</div>`
+          :`<div class="pcard-emo">${emo}</div>`}
+        ${!inStock?`<div class="oos-ov"><div class="oos-lbl">Out of Stock</div></div>`:''}
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-name">${item.name}</div>
+        <div class="pcard-unit">${item.unit||''}</div>
+        <div class="pcard-row">
+          <div class="price-blk">
+            <div class="pcard-price">₹${finalP}</div>
+            <div class="pcard-mrp">₹${mrp}</div>
+          </div>
+          ${inStock?(qty>0
+            ?`<div class="qc">
+                <button class="qbtn" onclick="chQ('${item._key}',-1)">−</button>
+                <div class="qnum">${qty}</div>
+                <button class="qbtn" onclick="chQ('${item._key}',1)">+</button>
+              </div>`
+            :`<button class="add-btn" onclick="chQ('${item._key}',1)">ADD</button>`)
+          :`<span style="font-size:9px;color:#E23744;font-weight:700">N/A</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onSearch(){
+  const q=document.getElementById('srch').value.trim();
+  isSearch=!!q;
+  document.getElementById('catSection').style.display=isSearch?'none':'block';
+  document.getElementById('catStrip').style.display=isSearch?'flex':'none';
+  if(isSearch)activeCat='All';
+  renderProds();
+}
+
+function setCat(c){
+  activeCat=c;
+  document.getElementById('srch').value='';
+  isSearch=false;
+  document.getElementById('catSection').style.display='block';
+  document.getElementById('catStrip').style.display='none';
+  renderCatGrid();renderCatStrip();renderProds();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function chQ(key,d){
+  cart[key]=Math.max(0,(cart[key]||0)+d);
+  if(!cart[key])delete cart[key];
+  updCB();renderProds();
+}
+
+function updCB(){
+  const inv=window._inventory||[];
+  const dp=window._discount&&window._discount.active?window._discount.pct:0;
+  let tot=0,cnt=0;
+  for(const[key,qty]of Object.entries(cart)){
+    const it=inv.find(i=>i._key==key);
+    if(!it)continue;
+    const fp=dp>0?Math.round(it.price*(1-dp/100)):it.price;
+    tot+=fp*qty;cnt+=qty;
+  }
+  document.getElementById('cbCnt').textContent=cnt;
+  document.getElementById('cbCount').textContent=`${cnt} item${cnt!==1?'s':''}`;
+  document.getElementById('cbTot').textContent=`₹${tot}`;
+  document.getElementById('cartBar').classList.toggle('show',cnt>0);
+}
+
+function openSheet(){
+  const inv=window._inventory||[];
+  const dp=window._discount&&window._discount.active?window._discount.pct:0;
+  const items=Object.entries(cart).map(([key,qty])=>{
+    const it=inv.find(i=>i._key==key);
+    if(!it)return null;
+    const fp=dp>0?Math.round(it.price*(1-dp/100)):it.price;
+    return{...it,qty,displayPrice:fp,sub:fp*qty};
+  }).filter(Boolean);
+  document.getElementById('cartItems').innerHTML=items.map(i=>`
+    <div class="ci">
+      <div class="ci-l">
+        <div class="ci-emo">${getEmo(i)}</div>
+        <div>
+          <div class="ci-name">${i.name}</div>
+          <div class="ci-price">₹${i.displayPrice} × ${i.qty} ${i.unit||''}</div>
+        </div>
+      </div>
+      <div class="ci-tot">₹${i.sub}</div>
+    </div>`).join('');
+  const subtot=items.reduce((s,i)=>s+i.sub,0);
+  document.getElementById('stot').textContent=`₹${subtot}`;
+  document.getElementById('gtot').textContent=`₹${subtot}`;
+  document.getElementById('cartView').style.display='block';
+  document.getElementById('successDiv').classList.remove('show');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('open');
+  if(document.getElementById('successDiv').classList.contains('show')){cart={};updCB();renderProds();}
+}
+
+function loadSavedProfile(){
+  const s=JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  if(s.name&&s.phone&&s.addr){
+    document.getElementById('savedBox').style.display='block';
+    document.getElementById('profileForm').style.display='none';
+    document.getElementById('spAv').textContent=s.name.charAt(0).toUpperCase();
+    document.getElementById('spName').textContent=s.name;
+    document.getElementById('spPhone').textContent='📞 '+s.phone;
+    document.getElementById('spAddr').textContent='📍 '+s.addr;
+    document.getElementById('cName').value=s.name;
+    document.getElementById('cPhone').value=s.phone;
+    document.getElementById('cAddr').value=s.addr;
+  }
+}
+function editProfile(){
+  document.getElementById('savedBox').style.display='none';
+  document.getElementById('profileForm').style.display='block';
+}
+
+// Apni UPI ID yahan likho. Khali rahegi to sirf Cash on Delivery dikhega.
+const UPI_ID='agrawaldhiraj047@ybl';
+const UPI_NAME='Mama Kirana';
+if(!UPI_ID)document.getElementById('upiBtn').style.display='none';
+
+function showUpi(amount,oid){
+  const link=`upi://pay?pa=${encodeURIComponent(UPI_ID).replace('%40','@')}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount.toFixed(2)}&cu=INR&tn=MK${oid}`;
+  document.getElementById('upiAmt').textContent=amount;
+  document.getElementById('upiLink').href=link;
+  document.getElementById('upiIdTxt').textContent=UPI_ID;
+  document.getElementById('upiPay').style.display='block';
+  const box=document.getElementById('upiQr');box.innerHTML='';
+  if(window.QRCode)new QRCode(box,{text:link,width:180,height:180});
+}
+
+async function placeOrder(useUpi){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const addr=document.getElementById('cAddr').value.trim();
+  if(!name){document.getElementById('cName').style.borderColor='#E23744';toast('❗ Naam required');return;}
+  if(!phone||!/^\d{10}$/.test(phone)){document.getElementById('cPhone').style.borderColor='#E23744';toast('❗ Valid 10 digit number required');return;}
+  if(!addr||addr.length<10){document.getElementById('cAddr').style.borderColor='#E23744';toast('❗ Pura address required');return;}
+  if(!window._dbReady){toast('❗ Connection error');return;}
+  const inv=window._inventory||[];
+  const dp=window._discount&&window._discount.active?window._discount.pct:0;
+  const items=Object.entries(cart).map(([key,qty])=>{
+    const it=inv.find(i=>i._key==key);
+    const fp=dp>0?Math.round(it.price*(1-dp/100)):it.price;
+    return{id:key,name:it.name,qty,unit:it.unit,price:fp,subtotal:fp*qty};
+  });
+  const subtotal=items.reduce((s,i)=>s+i.subtotal,0);
+  const btn=document.getElementById(useUpi?'upiBtn':'placeBtn');
+  const other=document.getElementById(useUpi?'placeBtn':'upiBtn');
+  if(other.disabled||btn.disabled)return;
+  other.disabled=true;
+  btn.disabled=true;btn.textContent='Placing Order...';
+  try{
+    const sp=document.getElementById('saveProf');
+    if(sp&&sp.checked)localStorage.setItem('mk_profile',JSON.stringify({name,phone,addr}));
+    const newRef=await window._push(window._ref(window._db,'orders'),{
+      customer:name,phone,address:addr,items,subtotal,
+      deliveryCharge:0,total:subtotal,status:'pending',
+      paymentMethod:useUpi?'upi':'cod',paymentStatus:'unpaid',time:new Date().toISOString()
+    });
+    const oid=newRef.key.slice(-6).toUpperCase();
+    document.getElementById('oidTxt').textContent=`#MK${oid}`;
+    document.getElementById('upiPay').style.display='none';
+    if(useUpi)showUpi(subtotal,oid);
+    document.getElementById('cartView').style.display='none';
+    document.getElementById('successDiv').classList.add('show');
+  }catch(e){
+    toast('❗ Error. Try again.');
+    btn.disabled=false;other.disabled=false;
+    btn.textContent=useUpi?'UPI se Pay karo (QR) →':'Cash on Delivery Order →';
+  }
+}
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function tryAddHome(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(c=>{if(c.outcome==='accepted')toast('✅ Added!');deferredPrompt=null;});}
+  else toast('👆 Browser menu → Add to Home screen');
+}
+
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeSheet();});
+setTimeout(hideSplash,4000);
+</script>
+
+<script>
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/mama-kirana/sw.js')
+      .then(r => console.log('SW registered'))
+      .catch(e => console.log('SW error', e));
+  });
+}
+</script>
+
+<!-- ORDERS PAGE -->
+<div class="page" id="ordersPage">
+  <div class="orders-page">
+    <div class="orders-hdr">📦 My Orders</div>
+    <div id="ordersList">
+      <div class="empty-orders">
+        <div>📦</div>
+        <p>Koi order nahi mila</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="profilePage">
+  <div class="profile-page">
+    <div class="profile-hdr">👤 My Profile</div>
+    <div id="profileContent"></div>
+  </div>
+</div>
+
+<!-- HELP PAGE -->
+<div class="page" id="helpPage">
+  <div class="profile-page">
+    <div class="profile-hdr">🆘 Need Help?</div>
+    
+    <div class="store-info">
+      <div class="store-info-name">🏪 Mama Kirana Store</div>
+      <div class="store-info-sub">Sagartaal, Gwalior</div>
+      <div class="store-info-row">⏰ 5:00 AM – 11:00 PM (Roz khula)</div>
+      <div class="store-info-row">📍 Rajwada Palace ke Samne, Gwalior</div>
+      <div class="store-info-row">📞 8527661725</div>
+    </div>
+
+    <div class="help-section">
+      <div class="help-title">📞 Contact Us</div>
+      <div class="help-item" onclick="window.location='tel:8527661725'">
+        <div class="help-ico" style="background:#E8F5E9">📞</div>
+        <div class="help-txt">
+          <div class="help-name">Call Karo</div>
+          <div class="help-sub">8527661725 - Seedha baat karo</div>
+        </div>
+        <div class="help-arr">›</div>
+      </div>
+      <div class="help-item" onclick="window.open('https://wa.me/918527661725?text=Namaste! Mama Kirana se help chahiye.')">
+        <div class="help-ico" style="background:#E8F5E9">💬</div>
+        <div class="help-txt">
+          <div class="help-name">WhatsApp Karo</div>
+          <div class="help-sub">WhatsApp pe message karo</div>
+        </div>
+        <div class="help-arr">›</div>
+      </div>
+    </div>
+
+    <div class="help-section">
+      <div class="help-title">❓ FAQ</div>
+      <div class="help-item">
+        <div class="help-ico" style="background:#FFF3E0">🛵</div>
+        <div class="help-txt">
+          <div class="help-name">Delivery kitni der mein aati hai?</div>
+          <div class="help-sub">10-30 minute mein deliver ho jaata hai</div>
+        </div>
+      </div>
+      <div class="help-item">
+        <div class="help-ico" style="background:#E3F2FD">📍</div>
+        <div class="help-txt">
+          <div class="help-name">Delivery area kahan tak hai?</div>
+          <div class="help-sub">Sagartaal area - 6km radius</div>
+        </div>
+      </div>
+      <div class="help-item">
+        <div class="help-ico" style="background:#E8F5E9">💵</div>
+        <div class="help-txt">
+          <div class="help-name">Payment kaise karna hai?</div>
+          <div class="help-sub">Cash on Delivery - delivery ke waqt</div>
+        </div>
+      </div>
+      <div class="help-item">
+        <div class="help-ico" style="background:#FCE4EC">↩️</div>
+        <div class="help-txt">
+          <div class="help-name">Return/Refund policy?</div>
+          <div class="help-sub">Kharab maal wapas - turant replace karenge</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bot-nav">
+  <div class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <div class="nav-ico">🏠</div>
+    <div class="nav-lbl">Home</div>
+  </div>
+  <div class="nav-item" id="nav-orders" onclick="showPage('orders')">
+    <div class="nav-ico">📦</div>
+    <div class="nav-lbl">My Orders</div>
+  </div>
+  <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
+    <div class="nav-ico">👤</div>
+    <div class="nav-lbl">Profile</div>
+  </div>
+  <div class="nav-item" id="nav-help" onclick="showPage('help')">
+    <div class="nav-ico">🆘</div>
+    <div class="nav-lbl">Help</div>
+  </div>
+</div>
+
+<script>
+function showPage(page) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  // Show selected page
+  document.getElementById(page+'Page').classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  
+  // Show/hide cart bar
+  const cartBar = document.getElementById('cartBar');
+  if(page === 'home') {
+    updCB();
+  } else {
+    cartBar.classList.remove('show');
+  }
+
+  // Load page data
+  if(page === 'orders') loadOrders();
+  if(page === 'profile') loadProfile();
+  
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function loadOrders() {
+  const phone = JSON.parse(localStorage.getItem('mk_profile')||'{}').phone;
+  if(!phone || !window._dbReady) {
+    document.getElementById('ordersList').innerHTML = `
+      <div class="empty-orders">
+        <div>📦</div>
+        <p>Pehle ek order karo!</p>
+      </div>`;
+    return;
+  }
+  
+  document.getElementById('ordersList').innerHTML = '<div style="text-align:center;padding:40px;color:#757575">Loading...</div>';
+  
+  window._onValue(window._ref(window._db, 'orders'), snap => {
+    const data = snap.val() || {};
+    const myOrders = Object.entries(data)
+      .map(([k,v]) => ({_key:k,...v}))
+      .filter(o => o.phone === phone)
+      .sort((a,b) => new Date(b.time) - new Date(a.time));
+    
+    if(!myOrders.length) {
+      document.getElementById('ordersList').innerHTML = `
+        <div class="empty-orders">
+          <div>📦</div>
+          <p>Koi order nahi mila abhi tak</p>
+        </div>`;
+      return;
+    }
+    
+    document.getElementById('ordersList').innerHTML = myOrders.map(o => {
+      const statusClass = o.status==='delivered'?'status-delivered':o.status==='cancelled'?'status-cancelled':'status-pending';
+      const statusText = o.status==='delivered'?'✅ Delivered':o.status==='cancelled'?'❌ Cancelled':'⏳ Pending';
+      const items = (o.items||[]).map(i=>`${i.name} ×${i.qty}`).join(', ');
+      const date = new Date(o.time).toLocaleDateString('hi-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return `<div class="order-card">
+        <div class="order-card-hdr">
+          <div class="order-id">#MK${o._key.slice(-6).toUpperCase()}</div>
+          <div class="order-status ${statusClass}">${statusText}</div>
+        </div>
+        <div class="order-items">${items}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="order-total">₹${o.total}</div>
+          <div class="order-time">${date}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }, {onlyOnce:true});
+}
+
+function loadProfile() {
+  const saved = JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  if(saved.name && saved.phone) {
+    document.getElementById('profileContent').innerHTML = `
+      <div class="profile-card">
+        <div class="profile-avatar">${saved.name.charAt(0).toUpperCase()}</div>
+        <div class="profile-name">${saved.name}</div>
+        <div class="profile-phone">📞 ${saved.phone}</div>
+        <div class="profile-info">
+          <div class="pinfo-row">
+            <div class="pinfo-ico">📍</div>
+            <div>
+              <div class="pinfo-lbl">Delivery Address</div>
+              <div class="pinfo-val">${saved.addr||'Not set'}</div>
+            </div>
+          </div>
+          <div class="pinfo-row">
+            <div class="pinfo-ico">📞</div>
+            <div>
+              <div class="pinfo-lbl">Mobile Number</div>
+              <div class="pinfo-val">${saved.phone}</div>
+            </div>
+          </div>
+        </div>
+        <button class="edit-profile-btn" onclick="clearProfile()">✏️ Edit Profile</button>
+      </div>
+      <div class="help-section">
+        <div class="help-item" onclick="showPage('orders')">
+          <div class="help-ico" style="background:#E8F5E9">📦</div>
+          <div class="help-txt">
+            <div class="help-name">My Orders</div>
+            <div class="help-sub">Apne orders dekho</div>
+          </div>
+          <div class="help-arr">›</div>
+        </div>
+        <div class="help-item" onclick="showPage('help')">
+          <div class="help-ico" style="background:#FFF3E0">🆘</div>
+          <div class="help-txt">
+            <div class="help-name">Help & Support</div>
+            <div class="help-sub">Koi problem? Hum hain na!</div>
+          </div>
+          <div class="help-arr">›</div>
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('profileContent').innerHTML = `
+      <div class="no-profile">
+        <div>👤</div>
+        <p>Abhi tak koi profile nahi hai — pehle ek order karo!</p>
+        <button class="edit-profile-btn" onclick="showPage('home')" style="display:inline-block;width:auto;padding:12px 24px">🛒 Shopping Shuru Karo</button>
+      </div>`;
+  }
+}
+
+function clearProfile() {
+  if(confirm('Profile clear karna chahte ho?')) {
+    localStorage.removeItem('mk_profile');
+    loadProfile();
+  }
+}
+</script>
+
+
+<script>
+let detectedLatLng = null;
+let detectedAddress = '';
+
+function openLocSheet() {
+  document.getElementById('locOverlay').classList.add('open');
+  // Pre-fill manual fields from saved profile
+  const saved = JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  if(saved.addr) {
+    document.getElementById('manualArea').value = saved.addr;
+  }
+}
+
+function closeLocSheet() {
+  document.getElementById('locOverlay').classList.remove('open');
+}
+
+async function detectLocation() {
+  const btn = document.getElementById('detectBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span>⏳</span> Location dhundh rahe hain...';
+  
+  if(!navigator.geolocation) {
+    toast('❗ GPS is browser mein available nahi');
+    btn.disabled = false;
+    btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      detectedLatLng = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+      
+      // Check if within 6km of store
+      const storeLat = 26.2510065;
+      const storeLng = 78.1590204;
+      const dist = getDistance(detectedLatLng.lat, detectedLatLng.lng, storeLat, storeLng);
+      
+      // Reverse geocode using OpenStreetMap (free!)
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${detectedLatLng.lat}&lon=${detectedLatLng.lng}&format=json&accept-language=hi`);
+        const data = await res.json();
+        const addr = data.address;
+        detectedAddress = [
+          addr.road || addr.suburb || '',
+          addr.neighbourhood || addr.village || '',
+          addr.city_district || addr.county || '',
+          'Gwalior'
+        ].filter(Boolean).join(', ');
+        
+        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 6 ? ' ⚠️ (6km se bahar hai)' : ' ✅ Delivery possible');
+        document.getElementById('detectedLoc').classList.add('show');
+        
+        if(dist > 6) {
+          document.getElementById('detectedAddr').textContent += ' — Delivery nahi ho sakti iss area mein';
+        }
+      } catch(e) {
+        detectedAddress = `Lat: ${detectedLatLng.lat.toFixed(4)}, Lng: ${detectedLatLng.lng.toFixed(4)}, Gwalior`;
+        document.getElementById('detectedAddr').textContent = detectedAddress;
+        document.getElementById('detectedLoc').classList.add('show');
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+    },
+    (err) => {
+      let msg = '❗ Location access denied';
+      if(err.code === 1) msg = '❗ Location permission do — Settings mein jaake allow karo';
+      if(err.code === 2) msg = '❗ Location nahi mila — GPS on karo';
+      if(err.code === 3) msg = '❗ Timeout — dobara try karo';
+      toast(msg);
+      btn.disabled = false;
+      btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+    },
+    {timeout: 10000, maximumAge: 60000}
+  );
+}
+
+function getDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLng = (lng2-lng1) * Math.PI/180;
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function useDetectedLocation() {
+  if(!detectedAddress) return;
+  
+  // Save to profile
+  const saved = JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  saved.addr = detectedAddress;
+  localStorage.setItem('mk_profile', JSON.stringify(saved));
+  
+  // Update header
+  document.getElementById('hdrLoc').textContent = '📍 ' + detectedAddress.split(',')[0];
+  
+  // Update form fields
+  document.getElementById('cAddr').value = detectedAddress;
+  
+  toast('✅ Location save ho gayi!');
+  closeLocSheet();
+}
+
+function useManualLocation() {
+  const area = document.getElementById('manualArea').value.trim();
+  const house = document.getElementById('manualHouse').value.trim();
+  const city = 'Gwalior';
+  
+  if(!area) { toast('❗ Area/Mohalla likho'); return; }
+  
+  const fullAddr = [house, area, city].filter(Boolean).join(', ');
+  
+  // Save to profile
+  const saved = JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  saved.addr = fullAddr;
+  localStorage.setItem('mk_profile', JSON.stringify(saved));
+  
+  // Update header
+  document.getElementById('hdrLoc').textContent = '📍 ' + area;
+  
+  // Update form fields
+  document.getElementById('cAddr').value = fullAddr;
+  
+  toast('✅ Address save ho gaya!');
+  closeLocSheet();
+}
+
+// Load saved location on start
+window.addEventListener('load', () => {
+  const saved = JSON.parse(localStorage.getItem('mk_profile')||'{}');
+  if(saved.addr) {
+    const shortAddr = saved.addr.split(',')[0];
+    document.getElementById('hdrLoc').textContent = '📍 ' + shortAddr;
+  }
+});
+
+// Close loc sheet on overlay click
+document.getElementById('locOverlay').addEventListener('click', e => {
+  if(e.target === document.getElementById('locOverlay')) closeLocSheet();
+});
+</script>
+
+</body>
+</html>
