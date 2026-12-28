@@ -35,7 +35,11 @@
   onValue(ref(db,'orders'), snap => {
     const data = snap.val()||{};
     const prevKeys = (window._orders||[]).map(o=>o._key);
-    window._orders = Object.entries(data).map(([k,v])=>({_key:k,...v})).sort((a,b)=>new Date(b.time)-new Date(a.time));
+    // Customer ka likha text page par code ban kar na chale
+    const clean=v=>typeof v==='string'?v.replace(/[<>"'`]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’'}[c]))
+      :Array.isArray(v)?v.map(clean)
+      :v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[clean(k),clean(x)])):v;
+    window._orders = Object.entries(data).map(([k,v])=>({...clean(v),_key:clean(k)})).sort((a,b)=>new Date(b.time)-new Date(a.time));
     if(!firstLoad) {
       const newOrders = window._orders.filter(o=>!prevKeys.includes(o._key));
       newOrders.forEach(o => window._newOrderAlert && window._newOrderAlert(o));
@@ -285,7 +289,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);displa
   </div>
 
   <div class="sb-bottom">
-    <div class="customer-link" onclick="window.open('https://dhirendraagarwal-hash.github.io/mama-kirana/customer%20(15).html','_blank')">
+    <div class="customer-link" onclick="window.open('https://dhirendraagarwal-hash.github.io/mama-kirana/','_blank')">
       🛒 <span>Open Customer Page</span>
     </div>
   </div>
@@ -496,6 +500,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);displa
       <input class="form-control" type="text" id="iName" placeholder="e.g. Amul Milk 500ml">
     </div>
     <div class="form-group">
+      <label class="form-label">Brand (optional)</label>
+      <input class="form-control" type="text" id="iBrand" placeholder="e.g. Amul">
+    </div>
+    <div class="form-group">
       <label class="form-label">Jankari (product ke baare me, optional)</label>
       <textarea class="form-control" id="iDesc" rows="3" placeholder="e.g. Full cream doodh, fridge me rakhein"></textarea>
     </div>
@@ -552,7 +560,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);displa
     <p><b>1. Items</b>: Excel se cells copy karke neeche paste karo, ya CSV file chuno. Pehli line heading ho.</p>
     <button type="button" class="btn-cancel-modal" onclick="bulkSample()">Sample CSV download</button>
     <input type="file" id="bFile" accept=".csv,.tsv,.txt" onchange="bulkFile(this)">
-    <textarea class="form-control" id="bText" rows="6" placeholder="name,price,category,unit,qty,description" oninput="bulkCheck()"></textarea>
+    <textarea class="form-control" id="bText" rows="6" placeholder="name,price,category,unit,qty,description,brand" oninput="bulkCheck()"></textarea>
     <div class="bulk-msg" id="bMsg"></div>
     <button type="button" class="btn-save" id="bSave" onclick="bulkSave()" disabled>Upload Items</button>
     <hr>
@@ -739,7 +747,24 @@ function filterOrders(f, el) {
 async function updateOrder(key, status) {
   if(!window._dbReady) { toast('❗ Not connected'); return; }
   try {
-    await window._update(window._ref(window._db,`orders/${key}`), {status});
+    // Confirm par stock ghatao, cancel par wapas jodo
+    const order=(window._orders||[]).find(o=>o._key===key), inv=window._inventory||[];
+    const changes={[`orders/${key}/status`]:status}, moved={};
+    const find=id=>inv.find(x=>x._key===id);
+    if(status==='confirmed'&&order&&!order.stockTaken){
+      (order.items||[]).forEach(l=>{
+        const it=find(l.id);if(!it)return;
+        const n=Math.min(+it.qty||0,+l.qty||0);
+        if(n>0){moved[l.id]=n;changes[`inventory/${l.id}/qty`]=(+it.qty)-n;}
+        if(n<l.qty)setTimeout(()=>toast(`❗ ${it.name}: stock kam hai`),2600);
+      });
+      changes[`orders/${key}/stockTaken`]=moved;
+    }
+    if(status==='cancelled'&&order&&order.stockTaken){
+      Object.entries(order.stockTaken).forEach(([id,n])=>{const it=find(id);if(it)changes[`inventory/${id}/qty`]=(+it.qty||0)+n;});
+      changes[`orders/${key}/stockTaken`]=null;
+    }
+    await window._update(window._ref(window._db), changes);
     const labels = {confirmed:'✅ Confirmed!', out_delivery:'🛵 Out for delivery!', delivered:'🎉 Delivered!', cancelled:'❌ Cancelled'};
     toast(labels[status]||'Updated');
     sendCustomerWhatsApp(key, status);
@@ -809,6 +834,7 @@ function openAddItem() {
   document.getElementById('modalTitle').textContent = 'Add New Item';
   document.getElementById('iName').value='';
   document.getElementById('iDesc').value='';
+  document.getElementById('iBrand').value='';
   document.getElementById('iPrice').value='';
   document.getElementById('iQty').value='';
   document.getElementById('iMin').value='5';
@@ -823,6 +849,7 @@ function editItem(key) {
   document.getElementById('modalTitle').textContent = 'Edit Item';
   document.getElementById('iName').value=it.name||'';
   document.getElementById('iDesc').value=it.desc||'';
+  document.getElementById('iBrand').value=it.brand||'';
   document.getElementById('iCat').value=it.cat||'Other';
   document.getElementById('iUnit').value=it.unit||'Packet';
   document.getElementById('iPrice').value=it.price||0;
@@ -842,6 +869,7 @@ async function saveItem() {
     min:+document.getElementById('iMin').value,
     max:+document.getElementById('iMax').value,
     desc:document.getElementById('iDesc').value.trim(),
+    brand:document.getElementById('iBrand').value.trim(),
   };
   if(!data.name||!data.price) { toast('❗ Name and price required'); return; }
   try {
@@ -867,7 +895,7 @@ async function delItem(key) {
 function closeModal() { document.getElementById('itemModal').classList.remove('open'); }
 
 // ── BULK UPLOAD ──
-const BULK_COLS={name:['name','item','product','naam'],price:['price','rate','mrp','daam'],cat:['category','cat'],unit:['unit'],qty:['qty','stock','quantity'],desc:['desc','description','jankari']};
+const BULK_COLS={name:['name','item','product','naam'],price:['price','rate','mrp','daam'],cat:['category','cat'],unit:['unit'],qty:['qty','stock','quantity'],desc:['desc','description','jankari'],brand:['brand','company']};
 let bulkRows=[];
 const bulkKey=s=>String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,5}$/,'').replace(/[^a-z0-9\u0900-\u097f]/g,'');
 const bulkNameKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,'');
@@ -899,7 +927,7 @@ function openBulk(){
 }
 function closeBulk(){document.getElementById('bulkModal').classList.remove('open');}
 function bulkSample(){
-  const csv='\uFEFFname,price,category,unit,qty,description\n"Sample Atta 5kg",250,,Packet,10,"Yahan product ki jankari likho"\n';
+  const csv='\uFEFFname,price,category,unit,qty,description,brand\n"Sample Atta 5kg",250,,Packet,10,"Yahan product ki jankari likho","Sample Brand"\n';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mama-kirana-items.csv';a.click();
 }
@@ -941,6 +969,7 @@ function bulkCheck(){
       data[k]=m||def;
     }
     if(get('desc'))data.desc=get('desc');
+    if(get('brand'))data.brand=get('brand');
     byName.set(bulkNameKey(name),{old:old&&old._key,data:old?data:{cat:'Other',unit:'Packet',qty:0,min:5,max:100,desc:'',...data}});
   });
   bulkRows=[...byName.values()];
