@@ -9,6 +9,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   const firebaseConfig = {
     apiKey: "AIzaSyA58CC4z05W_DQuzrAyvmT4XDNooxn5DzQ",
     authDomain: "mama-kirana.firebaseapp.com",
@@ -24,12 +25,17 @@
   window._db=db; window._ref=ref; window._onValue=onValue; window._set=set;
   window._push=push; window._update=update; window._remove=remove; window._dbReady=true;
 
+  // Data sirf login ke baad load hota hai
+  const auth=getAuth(app), gate=document.getElementById('loginGate'), msg=document.getElementById('lgMsg');
+  let started=false;
+  const denied=()=>{msg.textContent='❗ Is account ko dashboard ki permission nahi hai';signOut(auth);};
+  function start(){
   onValue(ref(db,'inventory'), snap => {
     const data = snap.val()||{};
     window._inventory = Object.entries(data).map(([k,v])=>({_key:k,...v}));
     if(typeof window.renderInv==='function') window.renderInv();
     if(typeof window.renderDash==='function') window.renderDash();
-  });
+  }, denied);
 
   let firstLoad = true;
   onValue(ref(db,'orders'), snap => {
@@ -47,7 +53,19 @@
     firstLoad = false;
     if(typeof window.renderOrders==='function') window.renderOrders();
     if(typeof window.renderDash==='function') window.renderDash();
+  }, denied);
+  }
+  onAuthStateChanged(auth,user=>{
+    if(user){gate.style.display='none';if(!started){started=true;start();}}
+    else if(started)location.reload();
+    else gate.style.display='flex';
   });
+  document.getElementById('lgForm').addEventListener('submit',async e=>{
+    e.preventDefault();msg.textContent='Login ho raha hai...';
+    try{await signInWithEmailAndPassword(auth,document.getElementById('lgEmail').value.trim(),document.getElementById('lgPass').value);msg.textContent='';}
+    catch(err){msg.textContent='❗ Email ya password galat hai ('+(err.code||err.message)+')';}
+  });
+  window.ownerLogout=()=>signOut(auth);
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -256,6 +274,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);displa
 </head>
 <body>
 
+<div id="loginGate" style="display:flex;position:fixed;inset:0;z-index:5000;background:#1A1A2E;align-items:center;justify-content:center;padding:20px">
+  <form id="lgForm" style="background:#fff;color:#111;border-radius:16px;padding:24px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
+    <b style="font-size:18px">🏪 Mama Kirana Dukaan Login</b>
+    <input class="form-control" type="email" id="lgEmail" placeholder="Email" autocomplete="username" required>
+    <input class="form-control" type="password" id="lgPass" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn-save" type="submit">Login</button>
+    <div id="lgMsg" style="font-size:13px;color:#C62828"></div>
+  </form>
+</div>
+
 <!-- Sidebar -->
 <div class="sidebar" id="sidebar">
   <div class="sb-brand">
@@ -289,6 +317,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);displa
   </div>
 
   <div class="sb-bottom">
+    <div class="customer-link" onclick="ownerLogout()">🚪 Logout</div>
     <div class="customer-link" onclick="window.open('https://dhirendraagarwal-hash.github.io/mama-kirana/','_blank')">
       🛒 <span>Open Customer Page</span>
     </div>

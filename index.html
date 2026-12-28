@@ -1061,6 +1061,7 @@ async function placeOrder(useUpi){
       paymentMethod:useUpi?'upi':'cod',paymentStatus:'unpaid',time:new Date().toISOString()
     });
     const oid=newRef.key.slice(-6).toUpperCase();
+    localStorage.setItem('mk_orders',JSON.stringify([...myOrderIds(),newRef.key].slice(-30)));
     document.getElementById('oidTxt').textContent=`#MK${oid}`;
     document.getElementById('upiPay').style.display='none';
     if(useUpi)showUpi(subtotal,oid);
@@ -1228,9 +1229,11 @@ function showPage(page) {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+const myOrderIds=()=>{try{return JSON.parse(localStorage.getItem('mk_orders')||'[]');}catch(e){return [];}};
+
 function loadOrders() {
-  const phone = JSON.parse(localStorage.getItem('mk_profile')||'{}').phone;
-  if(!phone || !window._dbReady) {
+  const ids = myOrderIds();
+  if(!ids.length || !window._dbReady) {
     document.getElementById('ordersList').innerHTML = `
       <div class="empty-orders">
         <div>📦</div>
@@ -1241,12 +1244,11 @@ function loadOrders() {
   
   document.getElementById('ordersList').innerHTML = '<div style="text-align:center;padding:40px;color:#757575">Loading...</div>';
   
-  window._onValue(window._ref(window._db, 'orders'), snap => {
-    const data = snap.val() || {};
-    const myOrders = Object.entries(data)
-      .map(([k,v]) => ({_key:k,...v}))
-      .filter(o => o.phone === phone)
-      .sort((a,b) => new Date(b.time) - new Date(a.time));
+  // Sirf is phone se kiye gaye orders, ek-ek karke
+  Promise.all(ids.map(id=>new Promise(res=>{
+    window._onValue(window._ref(window._db,'orders/'+id), s=>res(s.val()?{_key:id,...s.val()}:null), ()=>res(null), {onlyOnce:true});
+  }))).then(list=>{
+    const myOrders=list.filter(Boolean).sort((a,b)=>new Date(b.time)-new Date(a.time));
     
     if(!myOrders.length) {
       document.getElementById('ordersList').innerHTML = `
@@ -1274,7 +1276,7 @@ function loadOrders() {
         </div>
       </div>`;
     }).join('');
-  }, {onlyOnce:true});
+  });
 }
 
 function loadProfile() {
