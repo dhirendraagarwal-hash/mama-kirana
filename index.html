@@ -461,7 +461,7 @@ body{background:#FAF6F0}
 </div>
 
 <!-- DEL NOTE -->
-<div class="del-note">📍 Delivery only in <b>&nbsp;Sagartaal · 6km radius</b></div>
+<div class="del-note">📍 Delivery only in <b>&nbsp;Sagartaal · 2km radius</b></div>
 
 <!-- CATEGORIES -->
 <div id="catSection">
@@ -539,7 +539,7 @@ body{background:#FAF6F0}
         <div class="bill-row"><span>Delivery Fee</span><span class="free">FREE 🎉</span></div>
         <div class="bill-row tot"><span>To Pay</span><span id="gtot" style="color:#0F4C45">₹0</span></div>
       </div>
-      <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (6km radius)</b></span></div>
+      <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (2km radius)</b></span></div>
       <div style="font-weight:700;font-size:14px;margin-bottom:10px">👤 Delivery Details</div>
       <div id="savedBox" style="display:none">
         <div class="saved-card" onclick="editProfile()">
@@ -1163,7 +1163,7 @@ if('serviceWorker' in navigator) {
         <div class="help-ico" style="background:#E3F2FD">📍</div>
         <div class="help-txt">
           <div class="help-name">Delivery area kahan tak hai?</div>
-          <div class="help-sub">Sagartaal area - 6km radius</div>
+          <div class="help-sub">Sagartaal area - 2km radius</div>
         </div>
       </div>
       <div class="help-item">
@@ -1375,7 +1375,7 @@ async function detectLocation() {
     async (pos) => {
       detectedLatLng = {lat: pos.coords.latitude, lng: pos.coords.longitude};
       
-      // Check if within 6km of store
+      // Check if within 2km of store
       const storeLat = 26.2510065;
       const storeLng = 78.1590204;
       const dist = getDistance(detectedLatLng.lat, detectedLatLng.lng, storeLat, storeLng);
@@ -1392,7 +1392,7 @@ async function detectLocation() {
           'Gwalior'
         ].filter(Boolean).join(', ');
         
-        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 6 ? ' ⚠️ (6km se bahar hai)' : ' ✅ Delivery possible');
+        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 2 ? ' ⚠️ (2km se bahar hai)' : ' ✅ Delivery possible');
         document.getElementById('detectedLoc').classList.add('show');
         
         if(dist > 6) {
