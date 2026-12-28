@@ -762,7 +762,8 @@ function getActions(status, key, phone) {
   if(status==='pending') return `<button class="action-btn btn-confirm" onclick="updateOrder('${key}','confirmed')">✅ Confirm</button><button class="action-btn btn-cancel" onclick="updateOrder('${key}','cancelled')">❌ Cancel</button>${call}`;
   if(status==='confirmed') return `<button class="action-btn btn-delivery" onclick="updateOrder('${key}','out_delivery')">🛵 Out for Delivery</button>${call}`;
   if(status==='out_delivery') return `<button class="action-btn btn-delivered" onclick="updateOrder('${key}','delivered')">🎉 Delivered</button>${call}`;
-  if(status==='delivered'||status==='cancelled') return call;
+  if(status==='cancelled') return `<button class="action-btn btn-call" onclick="cancelMsg('${key}')">💬 WhatsApp customer</button>${call}`;
+  if(status==='delivered') return call;
   return '';
 }
 
@@ -773,8 +774,18 @@ function filterOrders(f, el) {
   renderOrders();
 }
 
+// Cancel hone par customer ko WhatsApp message (owner ko bas Send dabana hai)
+function cancelMsg(key){
+  const o=(window._orders||[]).find(x=>x._key===key);
+  const phone=String(o?.phone||'').replace(/\D/g,'').slice(-10);
+  if(phone.length!==10) return;
+  const text=`Namaste ${o.customer||''}, aapka Mama Kirana order #MK${key.slice(-6).toUpperCase()} (₹${o.total}) cancel ho gaya hai. Asuvidha ke liye maafi. Jankari ke liye call karein: 8527661725`;
+  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`,'_blank','noopener');
+}
+
 async function updateOrder(key, status) {
   if(!window._dbReady) { toast('❗ Not connected'); return; }
+  if(status==='cancelled') cancelMsg(key); // await se pehle, warna browser popup rok deta hai
   try {
     // Confirm par stock ghatao, cancel par wapas jodo
     const order=(window._orders||[]).find(o=>o._key===key), inv=window._inventory||[];
@@ -796,7 +807,7 @@ async function updateOrder(key, status) {
     await window._update(window._ref(window._db), changes);
     const labels = {confirmed:'✅ Confirmed!', out_delivery:'🛵 Out for delivery!', delivered:'🎉 Delivered!', cancelled:'❌ Cancelled'};
     toast(labels[status]||'Updated');
-    sendCustomerWhatsApp(key, status);
+    if(status!=='cancelled') sendCustomerWhatsApp(key, status);
   } catch(e) { toast('❗ Error: '+e.message); }
 }
 
