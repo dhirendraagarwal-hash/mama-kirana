@@ -136,6 +136,29 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-he
 .qbtn{width:22px;height:22px;border:none;background:transparent;font-size:16px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;line-height:1}
 .qnum{font-weight:800;font-size:13px;min-width:18px;text-align:center;color:#fff}
 
+.pgrid.home{display:block;padding:0}
+.psec{margin-top:18px}
+.psec-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px 8px;font-weight:800;font-size:15px}
+.psec-hdr button{background:none;border:none;color:#0C831F;font-weight:700;font-size:12px;padding:10px 0;cursor:pointer;white-space:nowrap}
+.prow{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}
+.prow::-webkit-scrollbar{display:none}
+.prow .pcard{flex:0 0 152px}
+.srch-cont .srch-box{padding-left:44px}
+.pcard-row{gap:4px}
+.qc{gap:2px;padding:3px}
+.cat-lbl{overflow-wrap:anywhere}
+.add-btn{min-height:34px}
+.qbtn{width:26px;height:28px}
+.ci{gap:8px}
+.ci-r{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cpill{padding:9px 14px;font-size:12px}
+.cat-lbl{font-size:11px}
+
+/* simple look */
+.banners,.del-note{display:none!important}
+.hdr-badge{display:none}
+.home-box{display:none!important}
+
 /* CART BAR */
 .cart-bar{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(200px);width:calc(100% - 28px);max-width:452px;background:#0C831F;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgba(12,131,31,0.45);cursor:pointer;z-index:50;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;opacity:0}
 .cart-bar.show{transform:translateX(-50%) translateY(0)!important;opacity:1!important}
@@ -518,7 +541,6 @@ const CAT={
   'Soaps & Body Wash':{e:'🧼',bg:'#E8F5E9,#C8E6C9'},
   'Household & Cleaning':{e:'🧹',bg:'#E0F7FA,#B2EBF2'},
   'Packaged Foods':{e:'🥫',bg:'#FBE9E7,#FFCCBC'},
-  'Health & Medicine':{e:'💊',bg:'#E8F5E9,#C8E6C9'},
   'Eggs':{e:'🥚',bg:'#FFF8E1,#FFECB3'},
   'Cold Drinks & Juices':{e:'🥤',bg:'#E3F2FD,#BBDEFB'},
   'Chocolates & Sweets':{e:'🍫',bg:'#FBE9E7,#FFCCBC'},
@@ -598,7 +620,11 @@ function hideSplash(){
   }
 }
 
+// Kirana app: dawai wale items customer ko nahi dikhte (database se delete nahi hote)
+const isMedicine=i=>/medic|pharma/i.test(i.cat||'')||/vicks|band.?aid|burnol|pudinhara/i.test(i.name||'');
+
 window.renderAll=function(){
+  window._inventory=(window._inventory||[]).filter(i=>!isMedicine(i));
   hideSplash();
   renderDisc();
   renderCatGrid();
@@ -624,7 +650,7 @@ function renderCatGrid(){
   const cats=[...new Set(inv.map(i=>i.cat).filter(Boolean))];
   document.getElementById('catGrid').innerHTML=cats.map(c=>{
     const cfg=CAT[c]||{e:'📦'};
-    const short=c.split(' ').slice(0,2).join(' ');
+    const short=c;
     return`<div class="cat-box ${activeCat===c?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">
       <span class="cat-emo">${cfg.e}</span>
       <div class="cat-lbl">${short}</div>
@@ -637,7 +663,7 @@ function renderCatStrip(){
   const cats=['All',...new Set(inv.map(i=>i.cat).filter(Boolean))];
   document.getElementById('catStrip').innerHTML=cats.map(c=>
     `<div class="cpill ${c===activeCat?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">
-      ${c==='All'?'🛍️ All':(CAT[c]?CAT[c].e+' ':'')+c.split(' ')[0]}
+      ${c==='All'?'🛍️ All':(CAT[c]?CAT[c].e+' ':'')+c}
     </div>`
   ).join('');
 }
@@ -666,20 +692,19 @@ function renderProds(){
   const mrpOf=p=>Math.round(p*(1+(dp>0?dp:10)/100));
   const discOf=(p,m)=>Math.round(((m-p)/m)*100);
 
-  document.getElementById('pgrid').innerHTML=filtered.map(item=>{
+  const card=item=>{
     const inStock=(item.qty||0)>0;
     const qty=cart[item._key]||0;
     const emo=getEmo(item);
     const bg=getBg(item.cat);
     const finalP=fp(item.price);
-    const mrp=mrpOf(item.price);
-    const disc=discOf(finalP,mrp);
+    const mrp=item.price;
+    const disc=dp>0?discOf(finalP,mrp):0;
     const hasImg=item.img&&item.img.trim()!=='';
 
     return`<div class="pcard">
       <div class="pcard-img" style="background:${bg}">
         ${disc>0?`<div class="disc-lbl">${disc}% OFF</div>`:''}
-        <div class="time-lbl">⏱ 10 min</div>
         ${hasImg
           ?`<img src="${item.img}" alt="${item.name}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><div class="pcard-emo" style="display:none">${emo}</div>`
           :`<div class="pcard-emo">${emo}</div>`}
@@ -691,7 +716,7 @@ function renderProds(){
         <div class="pcard-row">
           <div class="price-blk">
             <div class="pcard-price">₹${finalP}</div>
-            <div class="pcard-mrp">₹${mrp}</div>
+            ${disc>0?`<div class="pcard-mrp">₹${mrp}</div>`:''}
           </div>
           ${inStock?(qty>0
             ?`<div class="qc">
@@ -704,14 +729,29 @@ function renderProds(){
         </div>
       </div>
     </div>`;
+  };
+
+  const box=document.getElementById('pgrid');
+  const home=activeCat==='All'&&!q;
+  const keep={};box.querySelectorAll('.prow').forEach(r=>keep[r.dataset.c]=r.scrollLeft);
+  box.classList.toggle('home',home);
+  document.querySelector('.prod-hdr').style.display=home?'none':'flex';
+  document.getElementById('catSection').style.display=home?'block':'none';
+  document.getElementById('catStrip').style.display=home?'none':'flex';
+  document.querySelector('.banners').style.display=home?'flex':'none';
+  if(!home){box.innerHTML=filtered.map(card).join('');return;}
+  const cats=[...new Set(filtered.map(i=>i.cat||'Other'))];
+  box.innerHTML=cats.map(c=>{
+    const list=filtered.filter(i=>(i.cat||'Other')===c);
+    return`<div class="psec"><div class="psec-hdr"><span>${c}</span><button onclick="setCat('${c.replace(/'/g,"\\'")}')">Sab dekho (${list.length}) ›</button></div>
+      <div class="prow" data-c="${c}">${list.slice(0,10).map(card).join('')}</div></div>`;
   }).join('');
+  box.querySelectorAll('.prow').forEach(r=>r.scrollLeft=keep[r.dataset.c]||0);
 }
 
 function onSearch(){
   const q=document.getElementById('srch').value.trim();
   isSearch=!!q;
-  document.getElementById('catSection').style.display=isSearch?'none':'block';
-  document.getElementById('catStrip').style.display=isSearch?'flex':'none';
   if(isSearch)activeCat='All';
   renderProds();
 }
@@ -720,8 +760,6 @@ function setCat(c){
   activeCat=c;
   document.getElementById('srch').value='';
   isSearch=false;
-  document.getElementById('catSection').style.display='block';
-  document.getElementById('catStrip').style.display='none';
   renderCatGrid();renderCatStrip();renderProds();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -766,14 +804,20 @@ function openSheet(){
           <div class="ci-price">₹${i.displayPrice} × ${i.qty} ${i.unit||''}</div>
         </div>
       </div>
-      <div class="ci-tot">₹${i.sub}</div>
+      <div class="ci-r"><div class="qc"><button class="qbtn" aria-label="Kam karo" onclick="cartQ('${i._key}',-1)">−</button><div class="qnum">${i.qty}</div><button class="qbtn" aria-label="Aur daalo" onclick="cartQ('${i._key}',1)">+</button></div><div class="ci-tot">₹${i.sub}</div></div>
     </div>`).join('');
   const subtot=items.reduce((s,i)=>s+i.sub,0);
   document.getElementById('stot').textContent=`₹${subtot}`;
   document.getElementById('gtot').textContent=`₹${subtot}`;
   document.getElementById('cartView').style.display='block';
+  [['upiBtn','UPI se Pay karo (QR) →'],['placeBtn','Cash on Delivery Order →']].forEach(([id,t])=>{const b=document.getElementById(id);b.disabled=false;b.textContent=t;});
   document.getElementById('successDiv').classList.remove('show');
   document.getElementById('overlay').classList.add('open');
+}
+
+function cartQ(key,d){
+  chQ(key,d);
+  if(Object.keys(cart).length)openSheet();else closeSheet();
 }
 
 function closeSheet(){
@@ -850,6 +894,7 @@ async function placeOrder(useUpi){
     if(useUpi)showUpi(subtotal,oid);
     document.getElementById('cartView').style.display='none';
     document.getElementById('successDiv').classList.add('show');
+    document.querySelector('#overlay .sheet').scrollTop=0;
   }catch(e){
     toast('❗ Error. Try again.');
     btn.disabled=false;other.disabled=false;
