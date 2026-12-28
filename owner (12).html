@@ -686,6 +686,7 @@ window.renderDash = function() {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F5F5F5">
         <div>
           <div style="font-weight:700;font-size:0.82rem">${o.customer||'Customer'}</div>
+          ${o.phone?`<a href="tel:${o.phone}" style="display:inline-block;font-size:0.82rem;font-weight:700;color:var(--bl);text-decoration:none;padding:2px 0">📞 ${o.phone}</a>`:''}
           <div style="font-size:0.7rem;color:var(--sub)">${o._key.slice(-6).toUpperCase()} · ${new Date(o.time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
@@ -742,7 +743,7 @@ window.renderOrders = function() {
           <div class="oc-avatar">${(o.customer||'?').charAt(0).toUpperCase()}</div>
           <div>
             <div class="oc-name">${o.customer||'Customer'}</div>
-            <div class="oc-detail">📞 ${o.phone||''} &nbsp;·&nbsp; 📍 ${o.address||''}</div>
+            <div class="oc-detail">📞 <a href="tel:${o.phone||''}" style="font-weight:800;color:var(--bl)">${o.phone||''}</a> &nbsp;·&nbsp; 📍 ${o.address||''}</div>
           </div>
         </div>
         <div class="order-items-list">
