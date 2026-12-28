@@ -380,7 +380,7 @@ body{background:#FAF6F0}
 <div class="splash" id="splash">
   <div class="splash-logo">🏪</div>
   <div class="splash-name">Mama Kirana</div>
-  <div class="splash-tag">Gwalior ki sabse fast delivery 🛵</div>
+  <div class="splash-tag">Fast grocery delivery in Gwalior 🛵</div>
   <div class="splash-bar"><div class="splash-fill"></div></div>
 </div>
 
@@ -418,29 +418,29 @@ body{background:#FAF6F0}
 
     <!-- GPS Auto Detect -->
     <button class="loc-detect-btn" id="detectBtn" onclick="detectLocation()">
-      <span>📍</span> Current Location Use Karo
+      <span>📍</span> Use Current Location
     </button>
 
     <!-- Detected Location -->
     <div class="loc-detected" id="detectedLoc">
-      <div class="loc-det-lbl">✅ Location Mili!</div>
+      <div class="loc-det-lbl">✅ Location Found</div>
       <div class="loc-det-addr" id="detectedAddr">Loading...</div>
-      <button class="loc-use-btn" onclick="useDetectedLocation()">Yeh Address Use Karo ✓</button>
+      <button class="loc-use-btn" onclick="useDetectedLocation()">Use This Address ✓</button>
     </div>
 
-    <div class="loc-or">ya manually likho</div>
+    <div class="loc-or">or enter manually</div>
 
     <!-- Manual Entry -->
-    <div class="loc-manual-title">✏️ Address Manually Likho</div>
+    <div class="loc-manual-title">✏️ Enter Address Manually</div>
     <div class="form-sec" style="margin:0">
-      <div class="flbl">Gali / Mohalla / Area</div>
+      <div class="flbl">Street / Area</div>
       <input class="finp" type="text" id="manualArea" placeholder="e.g. Sagartaal, Lashkar, Morar...">
-      <div class="flbl">Ghar Number / Landmark</div>
-      <input class="finp" type="text" id="manualHouse" placeholder="e.g. Ghar no. 24, School ke paas...">
+      <div class="flbl">House No. / Landmark</div>
+      <input class="finp" type="text" id="manualHouse" placeholder="e.g. House no. 24, near the school...">
       <div class="flbl">City</div>
       <input class="finp" type="text" id="manualCity" value="Gwalior" readonly style="background:#F5F5F5;color:#999">
     </div>
-    <button class="loc-use-btn" onclick="useManualLocation()" style="margin-top:12px">Address Save Karo ✓</button>
+    <button class="loc-use-btn" onclick="useManualLocation()" style="margin-top:12px">Save Address ✓</button>
   </div>
 </div>
 <!-- DISCOUNT BANNER -->
@@ -448,15 +448,15 @@ body{background:#FAF6F0}
   <div class="disc-banner-ico">🏷️</div>
   <div class="disc-banner-info">
     <div class="disc-banner-title" id="discTitle">Special Sale!</div>
-    <div class="disc-banner-sub" id="discSub">Saare products pe discount!</div>
+    <div class="disc-banner-sub" id="discSub">Discount on all products!</div>
   </div>
   <div class="disc-pct" id="discPct">10% OFF</div>
 </div>
 
 <!-- BANNERS -->
 <div class="banners">
-  <div class="bnr b1"><div class="bnr-txt"><div class="bnr-title">FREE Delivery</div><div class="bnr-sub">Har order pe muft! 🎉</div></div><div class="bnr-emo">🛵</div></div>
-  <div class="bnr b2"><div class="bnr-txt"><div class="bnr-title">Fresh Grocery</div><div class="bnr-sub">Roz fresh stock aata hai</div></div><div class="bnr-emo">🥬</div></div>
+  <div class="bnr b1"><div class="bnr-txt"><div class="bnr-title">FREE Delivery</div><div class="bnr-sub">On every order 🎉</div></div><div class="bnr-emo">🛵</div></div>
+  <div class="bnr b2"><div class="bnr-txt"><div class="bnr-title">Fresh Grocery</div><div class="bnr-sub">Restocked every day</div></div><div class="bnr-emo">🥬</div></div>
   <div class="bnr b3"><div class="bnr-txt"><div class="bnr-title">Ice Cream</div><div class="bnr-sub">Amul & Mother Dairy</div></div><div class="bnr-emo">🍦</div></div>
 </div>
 
@@ -474,10 +474,10 @@ body{background:#FAF6F0}
 <!-- FILTERS -->
 <div class="fbar" id="fbar">
   <select id="fSort" aria-label="Sort" onchange="renderProds()">
-    <option value="">⇅ Sort</option><option value="low">Sasta pehle</option><option value="high">Mehenga pehle</option><option value="az">A to Z</option>
+    <option value="">⇅ Sort</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="az">A to Z</option>
   </select>
   <select id="fPrice" aria-label="Price" onchange="renderProds()">
-    <option value="">Price</option><option value="0-50">₹50 tak</option><option value="51-100">₹51 - ₹100</option><option value="101-250">₹101 - ₹250</option><option value="251-">₹250 se upar</option>
+    <option value="">Price</option><option value="0-50">Up to ₹50</option><option value="51-100">₹51 - ₹100</option><option value="101-250">₹101 - ₹250</option><option value="251-">Above ₹250</option>
   </select>
   <select id="fBrand" aria-label="Brand" onchange="renderProds()"><option value="">Brand</option></select>
   <button type="button" id="fClear" onclick="clearFilters();renderProds()">✕ Clear</button>
@@ -511,7 +511,7 @@ body{background:#FAF6F0}
 <!-- SHEET -->
 <div class="overlay" id="prodOv" onclick="if(event.target===this)closeProd()">
   <div class="sheet">
-    <div class="sheet-hdr" style="margin-top:12px"><div class="sheet-title">Product Details</div><button class="close-btn" aria-label="Band karo" onclick="closeProd()">✕</button></div>
+    <div class="sheet-hdr" style="margin-top:12px"><div class="sheet-title">Product Details</div><button class="close-btn" aria-label="Close" onclick="closeProd()">✕</button></div>
     <div id="pdMain"></div>
     <dl class="pd-info">
       <dt>Category</dt><dd id="pdCat"></dd>
@@ -519,9 +519,9 @@ body{background:#FAF6F0}
       <dt>Stock</dt><dd id="pdStock"></dd>
     </dl>
     <p class="pd-desc" id="pdDesc"></p>
-    <div class="sec-title">Aapko yeh bhi chahiye?</div>
+    <div class="sec-title">You may also like</div>
     <div class="prow" id="pdSug" style="padding:10px 0 4px"></div>
-    <button class="place-btn" id="pdCart" onclick="closeProd();openSheet()">Cart dekho →</button>
+    <button class="place-btn" id="pdCart" onclick="closeProd();openSheet()">View Cart →</button>
   </div>
 </div>
 <div class="overlay" id="overlay">
@@ -557,11 +557,11 @@ body{background:#FAF6F0}
       <div id="profileForm">
         <div class="form-sec">
           <div class="flbl">Full Name</div>
-          <input class="finp" type="text" id="cName" placeholder="Aapka pura naam">
+          <input class="finp" type="text" id="cName" placeholder="Your full name">
           <div class="flbl">Mobile Number</div>
-          <input class="finp" type="tel" id="cPhone" placeholder="10 digit number" maxlength="10">
+          <input class="finp" type="tel" id="cPhone" placeholder="10-digit number" maxlength="10">
           <div class="flbl">Delivery Address</div>
-          <textarea class="finp" id="cAddr" placeholder="Gali, mohalla, ghar number, landmark..."></textarea>
+          <textarea class="finp" id="cAddr" placeholder="House no., street, area, landmark..."></textarea>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer">
             <input type="checkbox" id="saveProf" checked style="accent-color:#0F4C45">
             Save details for next order
@@ -575,28 +575,28 @@ body{background:#FAF6F0}
           <div class="cod-sub">Pay when your order arrives at your door</div>
         </div>
       </div>
-      <button class="place-btn" id="upiBtn" onclick="placeOrder(true)" style="margin-bottom:10px">UPI se Pay karo (QR) →</button>
+      <button class="place-btn" id="upiBtn" onclick="placeOrder(true)" style="margin-bottom:10px">Pay by UPI (QR) →</button>
       <button class="place-btn" id="placeBtn" onclick="placeOrder(false)">Cash on Delivery Order →</button>
       <span class="back-link" onclick="closeSheet()">← Continue Shopping</span>
     </div>
     <div class="success" id="successDiv">
       <div class="suc-anim">✓</div>
       <div style="font-weight:800;font-size:20px;margin-bottom:6px">Order Placed! 🎉</div>
-      <div style="font-size:14px;color:var(--sub);margin-bottom:16px">Mama Kirana jaldi deliver karega 🛵</div>
+      <div style="font-size:14px;color:var(--sub);margin-bottom:16px">Mama Kirana will deliver your order soon 🛵</div>
       <div id="upiPay" style="display:none;text-align:center;margin-bottom:16px">
         <div style="font-weight:800;font-size:18px;margin-bottom:8px">Pay ₹<span id="upiAmt"></span></div>
-        <a id="upiLink" class="place-btn" style="display:block;text-decoration:none;margin-bottom:10px">UPI App Kholo</a>
+        <a id="upiLink" class="place-btn" style="display:block;text-decoration:none;margin-bottom:10px">Open UPI App</a>
         <div id="upiQr" style="display:flex;justify-content:center;margin-bottom:8px"></div>
-        <div style="font-size:12px;color:var(--sub)">UPI ID: <b id="upiIdTxt" style="user-select:all"></b><br>Payment ke baad dukaan confirm karegi. Screenshot rakh lein.</div>
+        <div style="font-size:12px;color:var(--sub)">UPI ID: <b id="upiIdTxt" style="user-select:all"></b><br>The store will confirm your payment. Please keep a screenshot.</div>
       </div>
       <div class="oid-card">
         <div class="oid-lbl">ORDER ID</div>
         <div class="oid-val" id="oidTxt">#MK0000</div>
       </div>
-      <div style="font-size:12px;color:var(--sub);margin-bottom:16px">Yeh Order ID save kar lo</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:16px">Please save this Order ID</div>
       <div class="home-box">
-        <div class="hb-title">📱 Home Screen pe Save Karo</div>
-        <div class="hb-sub">Agli baar seedha open karo!</div>
+        <div class="hb-title">📱 Add to Home Screen</div>
+        <div class="hb-sub">Open the store in one tap next time</div>
         <div class="hb-steps" id="homeInstr">
           📱 Android: Menu (⋮) → "Add to Home screen"<br>
           🍎 iPhone: Share (📤) → "Add to Home Screen"
@@ -723,7 +723,7 @@ function renderDisc(){
   if(d&&d.active){
     b.classList.add('show');
     document.getElementById('discTitle').textContent=d.title||'Special Sale!';
-    document.getElementById('discSub').textContent=d.subtitle||'Saare products pe discount!';
+    document.getElementById('discSub').textContent=d.subtitle||'Discount on all products!';
     document.getElementById('discPct').textContent=d.pct+'% OFF';
   } else {
     b.classList.remove('show');
@@ -737,7 +737,7 @@ const GROUPS=[
   ['house','Household','🧹',/household|clean|home/i],
   ['snack','Snacks & Drinks','🍪',/snack|biscuit|beverage|drink|tea|coffee|chocolate|sweet|packaged/i],
   ['grocery','Grocery & Kitchen','🌾',/grain|pulse|atta|rice|dal|oil|ghee|spice|masala|grocery/i],
-  ['other','Aur Saman','📦',/./]
+  ['other','More Items','📦',/./]
 ];
 const GROUP_ORDER=['grocery','dairy','snack','care','house','other'];
 function renderCatGrid(){
@@ -813,7 +813,7 @@ function renderProds(){
   if(!filtered.length){
     document.querySelector('.prod-hdr').style.display='flex';
     document.getElementById('pgrid').classList.remove('home');
-    document.getElementById('pgrid').innerHTML='<div class="empty"><div style="font-size:3rem">😕</div><p style="margin-top:8px;font-size:13px">Koi item nahi mila</p></div>';
+    document.getElementById('pgrid').innerHTML='<div class="empty"><div style="font-size:3rem">😕</div><p style="margin-top:8px;font-size:13px">No items found</p></div>';
     return;
   }
 
@@ -900,12 +900,12 @@ function setCat(c){
 
 const stockOf=it=>Math.max(0,Math.floor(+it.qty||0));
 const stockCls=it=>stockOf(it)===0?'none':stockOf(it)<=5?'low':'ok';
-const stockText=it=>{const n=stockOf(it);return n===0?'Stock khatam':n<=5?`Sirf ${n} bache!`:`${n} bache hain`;};
+const stockText=it=>{const n=stockOf(it);return n===0?'Out of stock':n<=5?`Only ${n} left!`:`${n} in stock`;};
 
 function chQ(key,d){
   cart[key]=Math.max(0,(cart[key]||0)+d);
   const it=(window._inventory||[]).find(i=>i._key===key);
-  if(d>0&&it&&cart[key]>stockOf(it)){cart[key]=stockOf(it);toast(`❗ Sirf ${stockOf(it)} hi bache hain`);}
+  if(d>0&&it&&cart[key]>stockOf(it)){cart[key]=stockOf(it);toast(`❗ Only ${stockOf(it)} left in stock`);}
   if(!cart[key])delete cart[key];
   updCB();renderProds();
   if(document.getElementById('prodOv').classList.contains('open'))openProd(openKey,true);
@@ -945,13 +945,13 @@ function openSheet(){
           <div class="ci-price">₹${i.displayPrice} × ${i.qty} ${i.unit||''}</div>
         </div>
       </div>
-      <div class="ci-r"><div class="qc"><button class="qbtn" aria-label="Kam karo" onclick="cartQ('${i._key}',-1)">−</button><div class="qnum">${i.qty}</div><button class="qbtn" aria-label="Aur daalo" onclick="cartQ('${i._key}',1)">+</button></div><div class="ci-tot">₹${i.sub}</div></div>
+      <div class="ci-r"><div class="qc"><button class="qbtn" aria-label="Decrease quantity" onclick="cartQ('${i._key}',-1)">−</button><div class="qnum">${i.qty}</div><button class="qbtn" aria-label="Increase quantity" onclick="cartQ('${i._key}',1)">+</button></div><div class="ci-tot">₹${i.sub}</div></div>
     </div>`).join('');
   const subtot=items.reduce((s,i)=>s+i.sub,0);
   document.getElementById('stot').textContent=`₹${subtot}`;
   document.getElementById('gtot').textContent=`₹${subtot}`;
   document.getElementById('cartView').style.display='block';
-  [['upiBtn','UPI se Pay karo (QR) →'],['placeBtn','Cash on Delivery Order →']].forEach(([id,t])=>{const b=document.getElementById(id);b.disabled=false;b.textContent=t;});
+  [['upiBtn','Pay by UPI (QR) →'],['placeBtn','Cash on Delivery Order →']].forEach(([id,t])=>{const b=document.getElementById(id);b.disabled=false;b.textContent=t;});
   document.getElementById('successDiv').classList.remove('show');
   document.getElementById('overlay').classList.add('open');
 }
@@ -975,7 +975,7 @@ function openProd(key,keep){
   row.innerHTML=sug.map(window.prodCard).join('');
   const n=Object.values(cart).reduce((s,q)=>s+q,0);
   $('pdCart').style.display=n?'block':'none';
-  $('pdCart').textContent=`Cart dekho (${n}) →`;
+  $('pdCart').textContent=`View Cart (${n}) →`;
   $('prodOv').classList.add('open');
   sheet.scrollTop=keep?top:0;row.scrollLeft=keep?left:0;
 }
@@ -1029,16 +1029,16 @@ async function placeOrder(useUpi){
   const name=document.getElementById('cName').value.trim();
   const phone=document.getElementById('cPhone').value.trim();
   const addr=document.getElementById('cAddr').value.trim();
-  if(!name){document.getElementById('cName').style.borderColor='#E23744';toast('❗ Naam required');return;}
-  if(!phone||!/^\d{10}$/.test(phone)){document.getElementById('cPhone').style.borderColor='#E23744';toast('❗ Valid 10 digit number required');return;}
-  if(!addr||addr.length<10){document.getElementById('cAddr').style.borderColor='#E23744';toast('❗ Pura address required');return;}
+  if(!name){document.getElementById('cName').style.borderColor='#E23744';toast('❗ Please enter your name');return;}
+  if(!phone||!/^\d{10}$/.test(phone)){document.getElementById('cPhone').style.borderColor='#E23744';toast('❗ Valid 10-digit number required');return;}
+  if(!addr||addr.length<10){document.getElementById('cAddr').style.borderColor='#E23744';toast('❗ Please enter your full address');return;}
   if(!window._dbReady){toast('❗ Connection error');return;}
   const inv=window._inventory||[];
   const short=Object.keys(cart).map(k=>inv.find(i=>i._key===k)).filter(i=>!i||cart[i._key]>stockOf(i));
   if(short.length){
     Object.keys(cart).forEach(k=>{const i=inv.find(x=>x._key===k);const n=i?Math.min(cart[k],stockOf(i)):0;if(n)cart[k]=n;else delete cart[k];});
     updCB();renderProds();if(Object.keys(cart).length)openSheet();else closeSheet();
-    toast('❗ Stock kam ho gaya, cart update kiya. Dobara check karein');return;
+    toast('❗ Stock changed. Cart updated, please review it');return;
   }
   const dp=window._discount&&window._discount.active?window._discount.pct:0;
   const items=Object.entries(cart).map(([key,qty])=>{
@@ -1069,9 +1069,9 @@ async function placeOrder(useUpi){
     document.getElementById('successDiv').classList.add('show');
     document.querySelector('#overlay .sheet').scrollTop=0;
   }catch(e){
-    toast('❗ Error. Try again.');
+    toast('❗ Something went wrong. Please try again.');
     btn.disabled=false;other.disabled=false;
-    btn.textContent=useUpi?'UPI se Pay karo (QR) →':'Cash on Delivery Order →';
+    btn.textContent=useUpi?'Pay by UPI (QR) →':'Cash on Delivery Order →';
   }
 }
 
@@ -1103,7 +1103,7 @@ if('serviceWorker' in navigator) {
     <div id="ordersList">
       <div class="empty-orders">
         <div>📦</div>
-        <p>Koi order nahi mila</p>
+        <p>No orders yet</p>
       </div>
     </div>
   </div>
@@ -1125,8 +1125,8 @@ if('serviceWorker' in navigator) {
     <div class="store-info">
       <div class="store-info-name">🏪 Mama Kirana Store</div>
       <div class="store-info-sub">Sagartaal, Gwalior</div>
-      <div class="store-info-row">⏰ 5:00 AM – 11:00 PM (Roz khula)</div>
-      <div class="store-info-row">📍 Rajwada Palace ke Samne, Gwalior</div>
+      <div class="store-info-row">⏰ 5:00 AM – 11:00 PM (Open daily)</div>
+      <div class="store-info-row">📍 Opposite Rajwada Palace, Gwalior</div>
       <div class="store-info-row">📞 8527661725</div>
     </div>
 
@@ -1135,16 +1135,16 @@ if('serviceWorker' in navigator) {
       <div class="help-item" onclick="window.location='tel:8527661725'">
         <div class="help-ico" style="background:#E3F1EE">📞</div>
         <div class="help-txt">
-          <div class="help-name">Call Karo</div>
-          <div class="help-sub">8527661725 - Seedha baat karo</div>
+          <div class="help-name">Call Us</div>
+          <div class="help-sub">8527661725 - Talk to us directly</div>
         </div>
         <div class="help-arr">›</div>
       </div>
-      <div class="help-item" onclick="window.open('https://wa.me/918527661725?text=Namaste! Mama Kirana se help chahiye.')">
+      <div class="help-item" onclick="window.open('https://wa.me/918527661725?text=Hello! I need help with Mama Kirana.')">
         <div class="help-ico" style="background:#E3F1EE">💬</div>
         <div class="help-txt">
-          <div class="help-name">WhatsApp Karo</div>
-          <div class="help-sub">WhatsApp pe message karo</div>
+          <div class="help-name">WhatsApp Us</div>
+          <div class="help-sub">Send us a message</div>
         </div>
         <div class="help-arr">›</div>
       </div>
@@ -1155,29 +1155,29 @@ if('serviceWorker' in navigator) {
       <div class="help-item">
         <div class="help-ico" style="background:#FFF3E0">🛵</div>
         <div class="help-txt">
-          <div class="help-name">Delivery kitni der mein aati hai?</div>
-          <div class="help-sub">10 minute mein deliver ho jaata hai</div>
+          <div class="help-name">How long does delivery take?</div>
+          <div class="help-sub">Delivery in 10 minutes</div>
         </div>
       </div>
       <div class="help-item">
         <div class="help-ico" style="background:#E3F2FD">📍</div>
         <div class="help-txt">
-          <div class="help-name">Delivery area kahan tak hai?</div>
+          <div class="help-name">Where do you deliver?</div>
           <div class="help-sub">Sagartaal area - 2km radius</div>
         </div>
       </div>
       <div class="help-item">
         <div class="help-ico" style="background:#E3F1EE">💵</div>
         <div class="help-txt">
-          <div class="help-name">Payment kaise karna hai?</div>
-          <div class="help-sub">UPI (QR) ya Cash on Delivery</div>
+          <div class="help-name">How can I pay?</div>
+          <div class="help-sub">UPI (QR) or Cash on Delivery</div>
         </div>
       </div>
       <div class="help-item">
         <div class="help-ico" style="background:#FCE4EC">↩️</div>
         <div class="help-txt">
           <div class="help-name">Return/Refund policy?</div>
-          <div class="help-sub">Kharab maal wapas - turant replace karenge</div>
+          <div class="help-sub">Damaged items are replaced immediately</div>
         </div>
       </div>
     </div>
@@ -1237,7 +1237,7 @@ function loadOrders() {
     document.getElementById('ordersList').innerHTML = `
       <div class="empty-orders">
         <div>📦</div>
-        <p>Pehle ek order karo!</p>
+        <p>Place your first order</p>
       </div>`;
     return;
   }
@@ -1254,14 +1254,14 @@ function loadOrders() {
       document.getElementById('ordersList').innerHTML = `
         <div class="empty-orders">
           <div>📦</div>
-          <p>Koi order nahi mila abhi tak</p>
+          <p>No orders yet</p>
         </div>`;
       return;
     }
     
     document.getElementById('ordersList').innerHTML = myOrders.map(o => {
       const statusClass = o.status==='delivered'?'status-delivered':o.status==='cancelled'?'status-cancelled':'status-pending';
-      const statusText = ({delivered:'✅ Delivered',cancelled:'❌ Cancelled',confirmed:'👍 Confirmed',out_delivery:'🛵 Raste mein'})[o.status]||'⏳ Pending';
+      const statusText = ({delivered:'✅ Delivered',cancelled:'❌ Cancelled',confirmed:'👍 Confirmed',out_delivery:'🛵 Out for delivery'})[o.status]||'⏳ Pending';
       const items = (o.items||[]).map(i=>`${i.name} ×${i.qty}`).join(', ');
       const date = new Date(o.time).toLocaleDateString('hi-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return `<div class="order-card">
@@ -1310,7 +1310,7 @@ function loadProfile() {
           <div class="help-ico" style="background:#E3F1EE">📦</div>
           <div class="help-txt">
             <div class="help-name">My Orders</div>
-            <div class="help-sub">Apne orders dekho</div>
+            <div class="help-sub">View your orders</div>
           </div>
           <div class="help-arr">›</div>
         </div>
@@ -1318,7 +1318,7 @@ function loadProfile() {
           <div class="help-ico" style="background:#FFF3E0">🆘</div>
           <div class="help-txt">
             <div class="help-name">Help & Support</div>
-            <div class="help-sub">Koi problem? Hum hain na!</div>
+            <div class="help-sub">We're here to help</div>
           </div>
           <div class="help-arr">›</div>
         </div>
@@ -1327,14 +1327,14 @@ function loadProfile() {
     document.getElementById('profileContent').innerHTML = `
       <div class="no-profile">
         <div>👤</div>
-        <p>Abhi tak koi profile nahi hai — pehle ek order karo!</p>
-        <button class="edit-profile-btn" onclick="showPage('home')" style="display:inline-block;width:auto;padding:12px 24px">🛒 Shopping Shuru Karo</button>
+        <p>No profile yet. Place your first order.</p>
+        <button class="edit-profile-btn" onclick="showPage('home')" style="display:inline-block;width:auto;padding:12px 24px">🛒 Start Shopping</button>
       </div>`;
   }
 }
 
 function clearProfile() {
-  if(confirm('Profile clear karna chahte ho?')) {
+  if(confirm('Do you want to clear your profile?')) {
     localStorage.removeItem('mk_profile');
     loadProfile();
   }
@@ -1362,12 +1362,12 @@ function closeLocSheet() {
 async function detectLocation() {
   const btn = document.getElementById('detectBtn');
   btn.disabled = true;
-  btn.innerHTML = '<span>⏳</span> Location dhundh rahe hain...';
+  btn.innerHTML = '<span>⏳</span> Finding your location...';
   
   if(!navigator.geolocation) {
-    toast('❗ GPS is browser mein available nahi');
+    toast('❗ GPS is not available in this browser');
     btn.disabled = false;
-    btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+    btn.innerHTML = '<span>📍</span> Use Current Location';
     return;
   }
 
@@ -1392,11 +1392,11 @@ async function detectLocation() {
           'Gwalior'
         ].filter(Boolean).join(', ');
         
-        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 2 ? ' ⚠️ (2km se bahar hai)' : ' ✅ Delivery possible');
+        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 2 ? ' ⚠️ (outside our 2km area)' : ' ✅ Delivery possible');
         document.getElementById('detectedLoc').classList.add('show');
         
         if(dist > 6) {
-          document.getElementById('detectedAddr').textContent += ' — Delivery nahi ho sakti iss area mein';
+          document.getElementById('detectedAddr').textContent += ' — We do not deliver to this area';
         }
       } catch(e) {
         detectedAddress = `Lat: ${detectedLatLng.lat.toFixed(4)}, Lng: ${detectedLatLng.lng.toFixed(4)}, Gwalior`;
@@ -1405,16 +1405,16 @@ async function detectLocation() {
       }
       
       btn.disabled = false;
-      btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+      btn.innerHTML = '<span>📍</span> Use Current Location';
     },
     (err) => {
       let msg = '❗ Location access denied';
-      if(err.code === 1) msg = '❗ Location permission do — Settings mein jaake allow karo';
-      if(err.code === 2) msg = '❗ Location nahi mila — GPS on karo';
-      if(err.code === 3) msg = '❗ Timeout — dobara try karo';
+      if(err.code === 1) msg = '❗ Please allow location access in Settings';
+      if(err.code === 2) msg = '❗ Location not found. Please turn on GPS';
+      if(err.code === 3) msg = '❗ Request timed out. Please try again';
       toast(msg);
       btn.disabled = false;
-      btn.innerHTML = '<span>📍</span> Current Location Use Karo';
+      btn.innerHTML = '<span>📍</span> Use Current Location';
     },
     {timeout: 10000, maximumAge: 60000}
   );
@@ -1442,7 +1442,7 @@ function useDetectedLocation() {
   // Update form fields
   document.getElementById('cAddr').value = detectedAddress;
   
-  toast('✅ Location save ho gayi!');
+  toast('✅ Location saved');
   closeLocSheet();
 }
 
@@ -1451,7 +1451,7 @@ function useManualLocation() {
   const house = document.getElementById('manualHouse').value.trim();
   const city = 'Gwalior';
   
-  if(!area) { toast('❗ Area/Mohalla likho'); return; }
+  if(!area) { toast('❗ Please enter your area'); return; }
   
   const fullAddr = [house, area, city].filter(Boolean).join(', ');
   
@@ -1466,7 +1466,7 @@ function useManualLocation() {
   // Update form fields
   document.getElementById('cAddr').value = fullAddr;
   
-  toast('✅ Address save ho gaya!');
+  toast('✅ Address saved');
   closeLocSheet();
 }
 
