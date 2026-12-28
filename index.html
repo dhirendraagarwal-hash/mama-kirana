@@ -575,7 +575,8 @@ body.cat-open .cart-bar{z-index:160;bottom:14px}
       <div class="bill">
         <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px">Bill Details</div>
         <div class="bill-row"><span>Item Total</span><span id="stot">₹0</span></div>
-        <div class="bill-row"><span>Delivery Fee</span><span class="free">FREE 🎉</span></div>
+        <div class="bill-row"><span>Delivery Fee</span><span class="free" id="dfee">FREE 🎉</span></div>
+        <div id="dnote" style="font-size:12px;font-weight:700;color:#C2410C;padding:2px 0"></div>
         <div class="bill-row tot"><span>To Pay</span><span id="gtot" style="color:#0F4C45">₹0</span></div>
       </div>
       <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (2km radius)</b></span></div>
@@ -1017,6 +1018,10 @@ function chQ(key,d){
   if(document.getElementById('prodOv').classList.contains('open'))openProd(openKey,true);
 }
 
+// ₹99 se kam ke order par ₹10 delivery charge
+const FREE_AT=99, DELIVERY_FEE=10;
+const feeOf=sub=>sub<FREE_AT?DELIVERY_FEE:0;
+
 function updCB(){
   const inv=window._inventory||[];
   const dp=window._discount&&window._discount.active?window._discount.pct:0;
@@ -1029,6 +1034,7 @@ function updCB(){
   }
   document.getElementById('cbCnt').textContent=cnt;
   document.getElementById('cbCount').textContent=`${cnt} item${cnt!==1?'s':''}`;
+  document.querySelector('#cartBar .cb-sub').textContent=feeOf(tot)?`Add ₹${FREE_AT-tot} for FREE delivery`:'FREE delivery unlocked 🎉';
   document.getElementById('cbTot').textContent=`₹${tot}`;
   document.getElementById('cartBar').classList.toggle('show',cnt>0);
 }
@@ -1055,7 +1061,10 @@ function openSheet(){
     </div>`).join('');
   const subtot=items.reduce((s,i)=>s+i.sub,0);
   document.getElementById('stot').textContent=`₹${subtot}`;
-  document.getElementById('gtot').textContent=`₹${subtot}`;
+  const fee=feeOf(subtot);
+  document.getElementById('dfee').textContent=fee?`₹${fee}`:'FREE 🎉';
+  document.getElementById('dnote').textContent=fee&&subtot?`Add ₹${FREE_AT-subtot} more for FREE delivery`:'';
+  document.getElementById('gtot').textContent=`₹${subtot+(subtot?fee:0)}`;
   document.getElementById('cartView').style.display='block';
   [['upiBtn','Pay by UPI (QR) →'],['placeBtn','Cash on Delivery Order →']].forEach(([id,t])=>{const b=document.getElementById(id);b.disabled=false;b.textContent=t;});
   document.getElementById('successDiv').classList.remove('show');
@@ -1153,6 +1162,7 @@ async function placeOrder(useUpi){
     return{id:key,name:it.name,qty,unit:it.unit,price:fp,subtotal:fp*qty};
   });
   const subtotal=items.reduce((s,i)=>s+i.subtotal,0);
+  const fee=feeOf(subtotal), total=subtotal+fee;
   const btn=document.getElementById(useUpi?'upiBtn':'placeBtn');
   const other=document.getElementById(useUpi?'placeBtn':'upiBtn');
   if(other.disabled||btn.disabled)return;
@@ -1163,7 +1173,7 @@ async function placeOrder(useUpi){
     if(sp&&sp.checked)localStorage.setItem('mk_profile',JSON.stringify({name,phone,addr}));
     const newRef=await window._push(window._ref(window._db,'orders'),{
       customer:name,phone,address:addr,items,subtotal,
-      deliveryCharge:0,total:subtotal,status:'pending',
+      deliveryCharge:fee,total,status:'pending',
       paymentMethod:useUpi?'upi':'cod',paymentStatus:'unpaid',time:new Date().toISOString()
     });
     const oid=newRef.key.slice(-6).toUpperCase();
@@ -1171,7 +1181,7 @@ async function placeOrder(useUpi){
     watchCancelled();
     document.getElementById('oidTxt').textContent=`#MK${oid}`;
     document.getElementById('upiPay').style.display='none';
-    if(useUpi)showUpi(subtotal,oid);
+    if(useUpi)showUpi(total,oid);
     document.getElementById('cartView').style.display='none';
     document.getElementById('successDiv').classList.add('show');
     document.querySelector('#overlay .sheet').scrollTop=0;

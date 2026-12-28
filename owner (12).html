@@ -750,7 +750,7 @@ window.renderOrders = function() {
           ${items.map(i=>`<div class="order-item-row"><span>${i.name} × ${i.qty}</span><span>₹${i.subtotal}</span></div>`).join('')}
         </div>
         <div class="order-footer">
-          <div class="order-total">Total: ₹${o.total}<div style="font-size:0.75rem">${o.paymentMethod==='upi'?(o.paymentStatus==='paid'?'✅ UPI paid':`⚠️ UPI: bank mein check karo <button class="action-btn btn-confirm" onclick="markPaid('${o._key}')">Payment mila</button>`):'💵 Cash on Delivery'}</div></div>
+          <div class="order-total">${o.deliveryCharge?`<div style="font-size:0.75rem;font-weight:600">Delivery charge: ₹${Number(o.deliveryCharge)}</div>`:''}Total: ₹${o.total}<div style="font-size:0.75rem">${o.paymentMethod==='upi'?(o.paymentStatus==='paid'?'✅ UPI paid':`⚠️ UPI: bank mein check karo <button class="action-btn btn-confirm" onclick="markPaid('${o._key}')">Payment mila</button>`):'💵 Cash on Delivery'}</div></div>
           <div class="order-actions">${actions}</div>
         </div>
       </div>
