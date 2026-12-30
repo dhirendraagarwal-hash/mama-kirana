@@ -746,7 +746,7 @@ window.renderOrders = function() {
             <div class="oc-detail">📞 <a href="tel:${o.phone||''}" style="font-weight:800;color:var(--bl)">${o.phone||''}</a> &nbsp;·&nbsp; 📍 ${o.address||''}</div>
           </div>
         </div>
-        ${Number(o.lat)&&Number(o.lng)?`<a class="action-btn btn-call" style="display:inline-block;text-decoration:none;margin:6px 0" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">🗺️ Open map · ${Number(o.distanceKm)||0} km</a>`:''}
+        ${Number(o.lat)&&Number(o.lng)?`<a class="action-btn btn-call" style="display:inline-block;text-decoration:none;margin:6px 0" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">${o.pinned?'📌 Pin set by customer':'🗺️ Open map'} · ${Number(o.distanceKm)||0} km</a>`:''}
         <div class="order-items-list">
           ${items.map(i=>`<div class="order-item-row"><span>${i.name} × ${i.qty}</span><span>₹${i.subtotal}</span></div>`).join('')}
         </div>
