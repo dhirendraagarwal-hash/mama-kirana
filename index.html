@@ -1491,7 +1491,7 @@ function watchCancelled(){
       if(!o||o.status!=='cancelled'||seen().includes(id)){if(old)old.remove();return;}
       if(old)return;
       const d=document.createElement('div');d.id='cx-'+id;d.className='cx';d.setAttribute('role','alert');
-      d.innerHTML=`<div><b>Order #MK${id.slice(-6).toUpperCase()} was cancelled</b><span>Sorry for the inconvenience. <a href="tel:8527661725">Call 8527661725</a></span></div><button type="button">OK</button>`;
+      d.innerHTML=`<div><b>Order #MK${id.slice(-6).toUpperCase()} was cancelled</b><span>${o.cancelReason?'Reason: '+String(o.cancelReason).replace(/[<>&"]/g,'')+'. ':''}Sorry for the inconvenience. <a href="tel:8527661725">Call 8527661725</a></span></div><button type="button">OK</button>`;
       d.querySelector('button').onclick=()=>{localStorage.setItem('mk_seen_cancel',JSON.stringify([...seen(),id].slice(-30)));d.remove();};
       document.getElementById('cxBox').appendChild(d);
     },()=>{});
@@ -1529,7 +1529,7 @@ function drawOrders(){
   box.innerHTML=list.map(o=>{
     const n=Math.max(0,steps.indexOf(o.status));
     const track=o.status==='cancelled'
-      ?'<div class="trk-x">❌ Cancelled · <a href="tel:8527661725">Call 8527661725</a></div>'
+      ?`<div class="trk-x">❌ Cancelled${o.cancelReason?': '+String(o.cancelReason).replace(/[<>&"]/g,''):''} · <a href="tel:8527661725">Call 8527661725</a></div>`
       :`<ol class="trk">${names.map((t,i)=>`<li class="${i<=n?'on':''}">${t}</li>`).join('')}</ol>`;
     const date=new Date(o.time).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     return `<div class="order-card">

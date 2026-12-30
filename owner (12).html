@@ -751,7 +751,7 @@ window.renderOrders = function() {
           ${items.map(i=>`<div class="order-item-row"><span>${i.name} × ${i.qty}</span><span>₹${i.subtotal}</span></div>`).join('')}
         </div>
         <div class="order-footer">
-          <div class="order-total">${o.deliveryCharge?`<div style="font-size:0.75rem;font-weight:600">Delivery charge: ₹${Number(o.deliveryCharge)}</div>`:''}Total: ₹${o.total}<div style="font-size:0.75rem">${o.paymentMethod==='upi'?(o.paymentStatus==='paid'?'✅ UPI paid':`⚠️ UPI: bank mein check karo <button class="action-btn btn-confirm" onclick="markPaid('${o._key}')">Payment mila</button>`):'💵 Cash on Delivery'}</div></div>
+          ${o.status==='cancelled'&&o.cancelReason?`<div style="font-size:0.8rem;font-weight:700;color:#C62828;margin-bottom:4px">❌ Reason: ${String(o.cancelReason).replace(/[<>&"]/g,'')}</div>`:''}<div class="order-total">${o.deliveryCharge?`<div style="font-size:0.75rem;font-weight:600">Delivery charge: ₹${Number(o.deliveryCharge)}</div>`:''}Total: ₹${o.total}<div style="font-size:0.75rem">${o.paymentMethod==='upi'?(o.paymentStatus==='paid'?'✅ UPI paid':`⚠️ UPI: bank mein check karo <button class="action-btn btn-confirm" onclick="markPaid('${o._key}')">Payment mila</button>`):'💵 Cash on Delivery'}</div></div>
           <div class="order-actions">${actions}</div>
         </div>
       </div>
@@ -777,22 +777,33 @@ function filterOrders(f, el) {
 }
 
 // Cancel hone par customer ko WhatsApp message (owner ko bas Send dabana hai)
-function cancelMsg(key){
+function cancelMsg(key,reason){
   const o=(window._orders||[]).find(x=>x._key===key);
   const phone=String(o?.phone||'').replace(/\D/g,'').slice(-10);
   if(phone.length!==10) return;
-  const text=`Namaste ${o.customer||''}, aapka Mama Kirana order #MK${key.slice(-6).toUpperCase()} (₹${o.total}) cancel ho gaya hai. Asuvidha ke liye maafi. Jankari ke liye call karein: 8527661725`;
+  const why=reason||o.cancelReason||'';
+  const line=why==='Payment not received'?' Karan: humein aapka payment nahi mila. Agar paisa kat gaya hai to payment ka screenshot bhejein.':why?` Karan: ${why}.`:'';
+  const text=`Namaste ${o.customer||''}, aapka Mama Kirana order #MK${key.slice(-6).toUpperCase()} (₹${o.total}) cancel ho gaya hai.${line} Asuvidha ke liye maafi. Jankari ke liye call karein: 8527661725`;
   window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`,'_blank','noopener');
 }
 
 async function updateOrder(key, status) {
   if(!window._dbReady) { toast('❗ Not connected'); return; }
-  if(status==='cancelled') cancelMsg(key); // await se pehle, warna browser popup rok deta hai
+  let reason='';
+  if(status==='cancelled'){
+    const o=(window._orders||[]).find(x=>x._key===key);
+    const def=o&&o.paymentMethod==='upi'&&o.paymentStatus!=='paid'?'Payment not received':'Item not available';
+    const r=prompt('Cancel ka reason (customer ko dikhega). Order cancel nahi karna to "Cancel" dabayein:',def);
+    if(r===null)return;
+    reason=r.trim().slice(0,120)||def;
+    cancelMsg(key,reason); // await se pehle, warna browser popup rok deta hai
+  }
   try {
     // Confirm par stock ghatao, cancel par wapas jodo
     const order=(window._orders||[]).find(o=>o._key===key), inv=window._inventory||[];
     const changes={[`orders/${key}/status`]:status}, moved={};
     const find=id=>inv.find(x=>x._key===id);
+    if(reason)changes[`orders/${key}/cancelReason`]=reason;
     if(status==='confirmed'&&order&&!order.stockTaken){
       (order.items||[]).forEach(l=>{
         const it=find(l.id);if(!it)return;
