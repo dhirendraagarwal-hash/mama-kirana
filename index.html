@@ -519,7 +519,7 @@ body.cat-open .cart-bar{z-index:160;bottom:14px}
 </div>
 
 <!-- DEL NOTE -->
-<div class="del-note">📍 Delivery only in <b>&nbsp;Sagartaal · 2km radius</b></div>
+<div class="del-note">📍 Delivery only in <b>&nbsp;Sagartaal · 3km radius</b></div>
 
 <div class="offer">🛵 <span><b>FREE delivery on ₹99+</b> · In 10 min · No app download</span></div>
 <div class="closed-note" hidden>🌙 Store is closed now (open 5 AM – 11 PM). You can still order. Please call <a href="tel:8527661725">8527661725</a> to confirm the delivery time.</div>
@@ -610,7 +610,7 @@ body.cat-open .cart-bar{z-index:160;bottom:14px}
       </div>
       <div class="closed-note" hidden style="margin:0 0 10px">🌙 Store is closed now (open 5 AM – 11 PM). Please call <a href="tel:8527661725">8527661725</a> to confirm the delivery time.</div>
       <div id="locLine" class="loc-line"></div>
-      <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (2km radius)</b></span></div>
+      <div class="del-warn">📍 <span>Delivery only in <b>Sagartaal, Gwalior (3km radius)</b></span></div>
       <div style="font-weight:700;font-size:14px;margin-bottom:10px">👤 Delivery Details</div>
       <div id="savedBox" style="display:none">
         <div class="saved-card" onclick="editProfile()">
@@ -1255,6 +1255,7 @@ async function placeOrder(useUpi){
   if(!name){showBad('cName');toast('❗ Please enter your name');return;}
   if(!phone||!/^\d{10}$/.test(phone)){showBad('cPhone');toast('❗ Valid 10-digit number required');return;}
   if(!addr||addr.length<10){showBad('cAddr');toast('❗ Please enter your full address');return;}
+  if(!canDeliver())return;
   if(!window._dbReady){toast('❗ Connection error');return;}
   const inv=window._inventory||[];
   const short=Object.keys(cart).map(k=>inv.find(i=>i._key===k)).filter(i=>!i||cart[i._key]>stockOf(i));
@@ -1406,7 +1407,7 @@ if('serviceWorker' in navigator) {
         <div class="help-ico" style="background:#E3F2FD">📍</div>
         <div class="help-txt">
           <div class="help-name">Where do you deliver?</div>
-          <div class="help-sub">Sagartaal area - 2km radius</div>
+          <div class="help-sub">Sagartaal area - 3km radius</div>
         </div>
       </div>
       <div class="help-item">
@@ -1662,7 +1663,7 @@ async function detectLocation() {
     async (pos) => {
       detectedLatLng = {lat: pos.coords.latitude, lng: pos.coords.longitude};
       
-      // Check if within 2km of store
+      // Check if within delivery area
       const storeLat = 26.2510065;
       const storeLng = 78.1590204;
       const dist = getDistance(detectedLatLng.lat, detectedLatLng.lng, storeLat, storeLng);
@@ -1679,10 +1680,10 @@ async function detectLocation() {
           'Gwalior'
         ].filter(Boolean).join(', ');
         
-        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > 2 ? ' ⚠️ (outside our 2km area)' : ' ✅ Delivery possible');
+        document.getElementById('detectedAddr').textContent = detectedAddress + (dist > RADIUS_KM ? ' ⚠️ (outside our 3km area)' : ' ✅ Delivery possible');
         document.getElementById('detectedLoc').classList.add('show');
         
-        if(dist > 2) {
+        if(dist > RADIUS_KM) {
           document.getElementById('detectedAddr').textContent += ' — Outside our delivery area';
         }
       } catch(e) {
@@ -1718,28 +1719,46 @@ function getDistance(lat1, lng1, lat2, lng2) {
 // App khulte hi location apne aap
 let myLoc=null, locState='';
 const STORE=[26.2510065,78.1590204];
+const RADIUS_KM=3; // isse door order nahi lete
 const locFields=()=>myLoc?{lat:myLoc.lat,lng:myLoc.lng,distanceKm:myLoc.km,accuracyM:myLoc.acc}:{};
+// 'ok' = 3 km ke andar, 'far' = bahar, 'none' = location nahi mili
+function areaState(){
+  if(!myLoc)return 'none';
+  return myLoc.km-myLoc.acc/1000<=RADIUS_KM?'ok':'far'; // GPS ki galti jitni chhoot
+}
 function drawLoc(){
   const el=document.getElementById('locLine'); if(!el)return;
-  if(myLoc){
-    el.innerHTML=`<span>📍 <b>Your map location will be sent with this order.</b> Please add your house number in the address.${myLoc.km>2?' <em>You look outside our 2 km area, we may not be able to deliver.</em>':''}</span><button type="button" onclick="dropLoc()">Remove</button>`;
-  }else if(locState==='busy'){
-    el.innerHTML='<span>⏳ Finding your location...</span>';
+  const call=' or call <a href="tel:8527661725">8527661725</a>';
+  const btn=t=>`<button type="button" onclick="autoLocate()">📍 ${t}</button>`;
+  const st=areaState();
+  if(locState==='busy'){
+    el.innerHTML='<span>⏳ Checking your location...</span>';
+  }else if(st==='ok'){
+    el.innerHTML='<span>✅ <b>We deliver to your location.</b> Please add your house number in the address.</span>';
+  }else if(st==='far'){
+    el.innerHTML=`<span>🚫 <b>You are ${myLoc.km.toFixed(1)} km away.</b> We deliver only within ${RADIUS_KM} km. If this is wrong, turn on GPS and check again${call}.</span>${btn('Check again')}`;
   }else{
-    el.innerHTML=`<span>${locState==='denied'?'Location is off. Allow it in browser settings, or type your address.':'Add your location so we can reach you faster.'}</span><button type="button" onclick="autoLocate()">📍 Use my location</button>`;
+    el.innerHTML=`<span><b>Location is needed to order.</b> ${locState==='denied'?'Allow location for this site in browser settings':'Turn on GPS and try again'}${call}.</span>${btn('Use my location')}`;
   }
 }
-function dropLoc(){myLoc=null;locState='';drawLoc();}
+function canDeliver(){
+  if(areaState()==='ok')return true;
+  if(!myLoc&&locState!=='busy')autoLocate();
+  document.getElementById('locLine').scrollIntoView({block:'center'});
+  toast(locState==='busy'?'⏳ Checking your location, then tap order again':areaState()==='far'?`🚫 Sorry, we deliver only within ${RADIUS_KM} km`:'📍 Please allow location to order');
+  return false;
+}
 function autoLocate(){
-  if(!navigator.geolocation||locState==='busy')return;
-  locState='busy';drawLoc();
+  if(!navigator.geolocation){drawLoc();return;}
+  if(locState==='busy')return;
+  myLoc=null;locState='busy';drawLoc();
   navigator.geolocation.getCurrentPosition(async pos=>{
     const lat=+pos.coords.latitude.toFixed(6), lng=+pos.coords.longitude.toFixed(6), acc=Math.round(pos.coords.accuracy);
     locState='';
-    // bahut kachcha location (300m se zyada) map pin ke liye use nahi karte
-    myLoc=acc<=300?{lat,lng,acc,km:+getDistance(lat,lng,...STORE).toFixed(2)}:null;
+    // 1 km se zyada kachchi location par bharosa nahi karte
+    myLoc=acc<=1000?{lat,lng,acc,km:+getDistance(lat,lng,...STORE).toFixed(2)}:null;
     drawLoc();
-    if(!myLoc)return;
+    if(!myLoc||acc>300)return; // address sirf pakki location se bharo
     try{
       const a=(await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=en`)).json()).address||{};
       const area=[a.road,a.neighbourhood||a.suburb||a.village,'Gwalior'].filter(Boolean).join(', ');
