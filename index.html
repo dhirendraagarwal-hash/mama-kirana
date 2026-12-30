@@ -642,8 +642,8 @@ body.cat-open .cart-bar{z-index:160;bottom:14px}
       <div class="cod-box">
         <div class="cod-ico">💵</div>
         <div>
-          <div class="cod-title">Cash on Delivery</div>
-          <div class="cod-sub">Pay when your order arrives at your door</div>
+          <div class="cod-title">Pay by UPI or Cash</div>
+          <div class="cod-sub">Scan the UPI QR now, or pay cash at your door</div>
         </div>
       </div>
       <button class="place-btn" id="upiBtn" onclick="placeOrder(true)" style="margin-bottom:10px">Pay by UPI (QR) →</button>
@@ -1124,7 +1124,7 @@ function openSheet(){
         <div class="ci-emo">${getEmo(i)}</div>
         <div>
           <div class="ci-name">${i.name}</div>
-          <div class="ci-price">₹${i.displayPrice} × ${i.qty} ${i.unit||''}</div>
+          <div class="ci-price">${i.unit?i.unit+' · ':''}₹${i.displayPrice} × ${i.qty}</div>
         </div>
       </div>
       <div class="ci-r"><div class="qc"><button class="qbtn" aria-label="Decrease quantity" onclick="cartQ('${i._key}',-1)">−</button><div class="qnum">${i.qty}</div><button class="qbtn" aria-label="Increase quantity" onclick="cartQ('${i._key}',1)">+</button></div><div class="ci-tot">₹${i.sub}</div></div>
@@ -1231,13 +1231,30 @@ function showUpi(amount,oid){
   if(window.QRCode)new QRCode(box,{text:link,width:180,height:180});
 }
 
+function showBad(id){
+  editProfile();
+  const el=document.getElementById(id);
+  el.style.borderColor='#E23744';el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
+}
+['cName','cPhone','cAddr'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{e.target.style.borderColor='';}));
+// +91 / 0 / space ke saath number daale to bhi 10 digit ban jaye
+const cPh=document.getElementById('cPhone');
+cPh.removeAttribute('maxlength');
+cPh.addEventListener('input',()=>{
+  let d=cPh.value.replace(/\D/g,'');
+  if(cPh.value.trim().startsWith('+91'))d=d.slice(2);
+  else if(d.length>=12&&d.startsWith('91'))d=d.slice(2);
+  else if(d.startsWith('0'))d=d.slice(1);
+  cPh.value=cPh.value.trim()==='+'||cPh.value.trim()==='+9'?cPh.value.trim():d.slice(0,10);
+});
+
 async function placeOrder(useUpi){
   const name=document.getElementById('cName').value.trim();
   const phone=document.getElementById('cPhone').value.trim();
   const addr=document.getElementById('cAddr').value.trim();
-  if(!name){document.getElementById('cName').style.borderColor='#E23744';toast('❗ Please enter your name');return;}
-  if(!phone||!/^\d{10}$/.test(phone)){document.getElementById('cPhone').style.borderColor='#E23744';toast('❗ Valid 10-digit number required');return;}
-  if(!addr||addr.length<10){document.getElementById('cAddr').style.borderColor='#E23744';toast('❗ Please enter your full address');return;}
+  if(!name){showBad('cName');toast('❗ Please enter your name');return;}
+  if(!phone||!/^\d{10}$/.test(phone)){showBad('cPhone');toast('❗ Valid 10-digit number required');return;}
+  if(!addr||addr.length<10){showBad('cAddr');toast('❗ Please enter your full address');return;}
   if(!window._dbReady){toast('❗ Connection error');return;}
   const inv=window._inventory||[];
   const short=Object.keys(cart).map(k=>inv.find(i=>i._key===k)).filter(i=>!i||cart[i._key]>stockOf(i));
@@ -1259,6 +1276,7 @@ async function placeOrder(useUpi){
   if(other.disabled||btn.disabled)return;
   other.disabled=true;
   btn.disabled=true;btn.textContent='Placing Order...';
+  const slow=setTimeout(()=>toast('📶 Internet is slow. Please wait, do not close this page.'),8000);
   try{
     const sp=document.getElementById('saveProf');
     if(sp&&sp.checked)localStorage.setItem('mk_profile',JSON.stringify({name,phone,addr}));
@@ -1271,6 +1289,7 @@ async function placeOrder(useUpi){
     localStorage.setItem('mk_orders',JSON.stringify([...myOrderIds(),newRef.key].slice(-30)));
     watchCancelled();
     try{localStorage.removeItem('mk_cart');}catch(e){}
+    clearTimeout(slow);
     document.getElementById('oidTxt').textContent=`#MK${oid}`;
     document.getElementById('upiPay').style.display='none';
     if(useUpi)showUpi(total,oid);
@@ -1278,6 +1297,7 @@ async function placeOrder(useUpi){
     document.getElementById('successDiv').classList.add('show');
     document.querySelector('#overlay .sheet').scrollTop=0;
   }catch(e){
+    clearTimeout(slow);
     toast('❗ Something went wrong. Please try again.');
     btn.disabled=false;other.disabled=false;
     btn.textContent=useUpi?'Pay by UPI (QR) →':'Cash on Delivery Order →';
