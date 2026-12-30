@@ -1006,13 +1006,13 @@ function renderProds(){
   box.querySelectorAll('.prow').forEach(r=>r.scrollLeft=keep[r.dataset.c]||0);
 }
 
-const HINDI={doodh:'milk',dudh:'milk','दूध':'milk',dahi:'curd|dahi','दही':'curd|dahi',chawal:'rice','चावल':'rice',cheeni:'sugar',chini:'sugar',shakkar:'sugar','चीनी':'sugar',
+const HINDI={doodh:'milk',dudh:'milk','दूध':'milk',dahi:'curd|dahi','दही':'curd|dahi',chawal:'rice|basmati|chawal','चावल':'rice|basmati|chawal',cheeni:'sugar',chini:'sugar',shakkar:'sugar','चीनी':'sugar',
 namak:'salt','नमक':'salt',tel:'oil','तेल':'oil',sabun:'soap','साबुन':'soap',chai:'tea|chai','चाय':'tea|chai','आटा':'atta|flour',aata:'atta',daal:'dal','दाल':'dal',haldi:'haldi|turmeric',
 mirch:'mirch|chilli',dhaniya:'dhaniya|coriander',jeera:'jeera|cumin',sarso:'mustard|sarso',anda:'egg',ande:'egg',makhan:'butter',biskut:'biscuit',biscut:'biscuit',paani:'water',pani:'water',namkeen:'namkeen|sev|mixture'};
 function matches(i,q){
-  const text=(i.name+' '+(i.cat||'')).toLowerCase();
-  if(HINDI[q])return new RegExp('\\b('+HINDI[q]+')','i').test(text);
-  return text.includes(q);
+  // Hindi word: sirf item ke naam mein dhundho (sabun ke liye category bhi)
+  if(HINDI[q])return new RegExp('\\b('+HINDI[q]+')','i').test(HINDI[q]==='soap'?i.name+' '+(i.cat||''):i.name);
+  return (i.name+' '+(i.cat||'')).toLowerCase().includes(q);
 }
 function clearSearch(){document.getElementById('srch').value='';onSearch();}
 function onSearch(){
