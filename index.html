@@ -611,11 +611,11 @@ body.cat-open .cart-bar{z-index:160;bottom:14px}
       <div id="profileForm">
         <div class="form-sec">
           <div class="flbl">Full Name</div>
-          <input class="finp" type="text" id="cName" placeholder="Your full name">
+          <input class="finp" type="text" id="cName" autocomplete="name" placeholder="Your full name">
           <div class="flbl">Mobile Number</div>
-          <input class="finp" type="tel" id="cPhone" placeholder="10-digit number" maxlength="10">
+          <input class="finp" type="tel" id="cPhone" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" maxlength="10">
           <div class="flbl">Delivery Address</div>
-          <textarea class="finp" id="cAddr" placeholder="House no., street, area, landmark..."></textarea>
+          <textarea class="finp" id="cAddr" autocomplete="street-address" placeholder="House no., street, area, landmark..."></textarea>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer">
             <input type="checkbox" id="saveProf" checked style="accent-color:#0F4C45">
             Save details for next order
@@ -767,6 +767,7 @@ const isMedicine=i=>/medic|pharma/i.test(i.cat||'')||/vicks|band.?aid|burnol|pud
 
 window.renderAll=function(){
   window._inventory=(window._inventory||[]).filter(i=>!isMedicine(i));
+  window._inventory.forEach(i=>{if(i.cat==='Dairy - Amul')i.cat='Dairy & Bread';});
   hideSplash();
   renderDisc();
   renderCatGrid();
@@ -812,8 +813,9 @@ function renderCatGrid(){
   document.getElementById('catGrid').innerHTML=ids.map(id=>`<div class="cgroup" id="sec-${id}"><div class="sec-title">${info(id)[1]}</div><div class="cat-grid">`
     +grouped[id].map(c=>{
       const cfg=CAT[c]||{e:'📦'};
-      const pics=byCat[c].filter(i=>i.img).slice(0,2);
-      const art=pics.length?pics.map(i=>`<img src="${i.img}" alt="">`).join(''):`<span class="cat-emo">${cfg.e}</span>`;
+      const all=[...new Set(byCat[c].map(i=>i.img).filter(Boolean))];
+      const pics=all.sort((a,b)=>a.startsWith('data:')-b.startsWith('data:')).slice(0,2);
+      const art=pics.length?pics.map(u=>`<img src="${u}" alt="" loading="lazy" decoding="async">`).join(''):`<span class="cat-emo">${cfg.e}</span>`;
       return`<button class="cat-box" onclick="openCat('${c.replace(/'/g,"\\'")}')">
         <span class="cat-art" style="background:${getBg(c)}">${art}</span>
         <span class="cat-lbl">${c}</span>
@@ -874,7 +876,24 @@ function hideCat(){
   document.getElementById('catPage').classList.remove('open');
   document.body.classList.remove('cat-open');
 }
-window.addEventListener('popstate',()=>{if(catState)hideCat();});
+let sheetPushed=false,skipPop=false;
+const openSheets=()=>['overlay','prodOv'].filter(id=>document.getElementById(id).classList.contains('open'));
+function syncBack(){
+  const open=openSheets().length>0;
+  if(open&&!sheetPushed){sheetPushed=true;history.pushState({mkSheet:1},'');}
+  else if(!open&&sheetPushed){sheetPushed=false;skipPop=true;history.back();}
+}
+['overlay','prodOv'].forEach(id=>new MutationObserver(syncBack).observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
+window.addEventListener('popstate',()=>{
+  if(skipPop){skipPop=false;return;}
+  if(sheetPushed){
+    sheetPushed=false;
+    if(openSheets().includes('prodOv'))closeProd();
+    if(openSheets().includes('overlay'))closeSheet();
+    return;
+  }
+  if(catState)hideCat();
+});
 function setSub(n){catState.sub=n;renderCatPage();document.getElementById('cpGrid').scrollTop=0;}
 function renderCatPage(){
   if(!catState||!window.prodCard)return;
@@ -960,7 +979,7 @@ function renderProds(){
       <div class="pcard-img" style="background:${bg};cursor:pointer" onclick="openProd('${item._key}')">
         ${disc>0?`<div class="disc-lbl">${disc}% OFF</div>`:''}
         ${hasImg
-          ?`<img src="${item.img}" alt="${item.name}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><div class="pcard-emo" style="display:none">${emo}</div>`
+          ?`<img src="${item.img}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextSibling.style.display='block'"><div class="pcard-emo" style="display:none">${emo}</div>`
           :`<div class="pcard-emo">${emo}</div>`}
         ${!inStock?`<div class="oos-ov"><div class="oos-lbl">Out of Stock</div></div>`:''}
       </div>
@@ -1419,6 +1438,10 @@ function showClosed(){
   document.querySelectorAll('.closed-note').forEach(e=>e.hidden=h>=5&&h<23);
 }
 showClosed();setInterval(showClosed,60000);
+setTimeout(()=>{
+  if((window._inventory||[]).length)return;
+  document.getElementById('pgrid').innerHTML='<div class="empty"><div style="font-size:3rem">📶</div><p style="margin:8px 0;font-size:13px">Internet is slow. Items are still loading.</p><button type="button" class="again" onclick="location.reload()">Try again</button> <a class="again" style="text-decoration:none" href="tel:8527661725">📞 Order on call</a></div>';
+},12000);
 const myOrderIds=()=>{try{return JSON.parse(localStorage.getItem('mk_orders')||'[]');}catch(e){return [];}};
 
 const myData={}, mySubs=new Set();
